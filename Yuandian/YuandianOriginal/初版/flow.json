@@ -1,0 +1,1009 @@
+{
+  "source": {
+    "dat": "game/yuandian.dat",
+    "encoding": "GBK",
+    "lines": 408,
+    "program": "game/yuandian.pas",
+    "display_unit": "game/display.pp"
+  },
+  "constants": {
+    "framerate": 60,
+    "bdsz": 20,
+    "grid_width": 32,
+    "grid_height": 32,
+    "stpstp": 160,
+    "stpstp_seconds": 2.6666666666666665,
+    "stpmax": 65536,
+    "player_width": 16,
+    "player_height": 36,
+    "color_array_bgr": [
+      "$010000",
+      "$010000",
+      "$000101",
+      "$00101",
+      "$000001"
+    ]
+  },
+  "palette": [
+    {
+      "name": "背景 / 地板",
+      "hex": "#FFFFFF",
+      "rgb": [
+        255,
+        255,
+        255
+      ],
+      "source": "CreateWin(w,h,black,white) / Clear()",
+      "usage": "房间地板与过场遮罩底色"
+    },
+    {
+      "name": "墙",
+      "hex": "#808080",
+      "rgb": [
+        128,
+        128,
+        128
+      ],
+      "source": "pbd[1] := gray (#808080)",
+      "usage": "网格值 x；20×20 像素一格；外圈由程序强制为墙"
+    },
+    {
+      "name": "玩家",
+      "hex": "#000000",
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "source": "($80-$80)*c[3-gsit] = 0",
+      "usage": "16×36 像素的黑色矩形"
+    },
+    {
+      "name": "过去的自己（正走）",
+      "hex": "#404000 → #7F7F00",
+      "rgb": [
+        64,
+        64,
+        0
+      ],
+      "source": "($80-colorc)*c[3]，c[3]=(1,1,0)，colorc 每次 /2",
+      "usage": "每 160 移动帧一个残影；越旧越亮，亮度从 0x40 到 0x7F",
+      "swatches": [
+        "#404000",
+        "#606000",
+        "#707000",
+        "#787800",
+        "#7C7C00",
+        "#7E7E00",
+        "#7F7F00"
+      ]
+    },
+    {
+      "name": "过去的自己（倒走）",
+      "hex": "#000040 → #00007F",
+      "rgb": [
+        0,
+        0,
+        64
+      ],
+      "source": "($80-colorc)*c[1]，c[1]=(0,0,1)",
+      "usage": "每 160 移动帧一个残影；越旧越亮，亮度从 0x40 到 0x7F",
+      "swatches": [
+        "#000040",
+        "#000060",
+        "#000070",
+        "#000078",
+        "#00007C",
+        "#00007E",
+        "#00007F"
+      ]
+    },
+    {
+      "name": "起点 i 的生成进度条（正走）",
+      "hex": "#7F7F00",
+      "rgb": [
+        127,
+        127,
+        0
+      ],
+      "source": "($7F-colorc)*c[2]，c[2]=(1,1,0)",
+      "usage": "gsit=1 时在 i 处，随 160 帧周期伸缩的黄色条（满值约 #7F7F00）"
+    },
+    {
+      "name": "起点 i 的生成进度条（倒走）",
+      "hex": "#00007F",
+      "rgb": [
+        0,
+        0,
+        127
+      ],
+      "source": "($7F-colorc)*c[1]，c[1]=(0,0,1)",
+      "usage": "gsit=2 时在 i 处，随 160 帧周期伸缩的蓝色条"
+    },
+    {
+      "name": "过关门 o 的开门进度条（正走 / 序章）",
+      "hex": "#0000BF",
+      "rgb": [
+        0,
+        0,
+        191
+      ],
+      "source": "$BF*c[gsit]，gsit=0/1 时 c[0]=c[1]=(0,0,1)",
+      "usage": "高度 = min(36, (stpn+1)/stpm*36)，随时间充满"
+    },
+    {
+      "name": "过关门 o 的开门进度条（倒走）",
+      "hex": "#BFBF00",
+      "rgb": [
+        191,
+        191,
+        0
+      ],
+      "source": "$BF*c[2]，c[2]=(1,1,0)",
+      "usage": "gsit=2 时 o 处的黄色进度条"
+    },
+    {
+      "name": "出口 e",
+      "hex": "#FF0000",
+      "rgb": [
+        255,
+        0,
+        0
+      ],
+      "source": "$FF*c[4]，c[4]=(1,0,0)",
+      "usage": "仅房间 0 存在；gsit=0 时碰到即 closewin()（结束游戏）"
+    },
+    {
+      "name": "剧情文字（正走 / 序章）",
+      "hex": "#0000BF",
+      "rgb": [
+        0,
+        0,
+        191
+      ],
+      "source": "c[1]*$BF，c[1]=(0,0,1)",
+      "usage": "gsit<2 时显示 stext[room,1,1..4]"
+    },
+    {
+      "name": "剧情文字（倒走）",
+      "hex": "#7F7F00",
+      "rgb": [
+        127,
+        127,
+        0
+      ],
+      "source": "c[2]*$7F，c[2]=(1,1,0)",
+      "usage": "gsit=2 时显示 stext[room,2,1..4]"
+    }
+  ],
+  "flow": {
+    "forward_rooms": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "backward_rooms": [
+      9,
+      8,
+      7,
+      6,
+      5,
+      4,
+      3,
+      2,
+      1
+    ],
+    "loop": "back to room 0 forward",
+    "escape": "room 0 marker e closes the window in gsit=0"
+  },
+  "rooms": [
+    {
+      "lv": 0,
+      "stpm": 1,
+      "stpm_seconds": 0.016666666666666666,
+      "spawn_interval": 160,
+      "spawn_interval_seconds": 2.6666666666666665,
+      "width": 32,
+      "height": 32,
+      "grid": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "x..............................x",
+        "x..............................x",
+        "x..............................x",
+        "x..............................x",
+        "x..e...........................x",
+        "xxxxxxxxxxxxxxxxxxxxxx.........x",
+        "xxxxxxxxxxxxxxxxxxxxxxx........x",
+        "xxxxxxxxxxxxxxxxxxxxxxxx.......x",
+        "xxxxxxxxxxxxxxxxxxxxxxxxx......x",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxx.....x",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxx.....x",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxx.....x",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxx.....x",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxx.....x",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxx.....x",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxx.....x",
+        "xxxxxxxxxxxxxxxxxxxxxxxxx......x",
+        "x..............................x",
+        "x..............................x",
+        "x..............................x",
+        "x..............................x",
+        "x...........................o..x",
+        "x......................xxxxxxxxx",
+        "x.....................xxxxxxxxxx",
+        "x....................xxxxxxxxxxx",
+        "x............xxxxxxxxxxxxxxxxxxx",
+        "x...........xxxxxxxxxxxxxxxxxxxx",
+        "x..i.......xxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "coords": {
+        "e": {
+          "x": 3,
+          "y": 6
+        },
+        "o": {
+          "x": 28,
+          "y": 23
+        },
+        "i": {
+          "x": 3,
+          "y": 29
+        }
+      },
+      "phases": [
+        {
+          "key": "forward",
+          "label": "正走（序章）",
+          "desc": "正走；此时过去的自己只显示、不触发碰撞",
+          "gsit": 0,
+          "text_color": "#0000BF",
+          "texts": [
+            "如果说",
+            "人始终无法摆脱自己的过去",
+            "when people say",
+            "you can't escape your past"
+          ]
+        }
+      ]
+    },
+    {
+      "lv": 1,
+      "stpm": 200,
+      "stpm_seconds": 3.3333333333333335,
+      "spawn_interval": 160,
+      "spawn_interval_seconds": 2.6666666666666665,
+      "width": 32,
+      "height": 32,
+      "grid": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "x..............................x",
+        "x..............................x",
+        "x..............................x",
+        "x..i........................o..x",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "coords": {
+        "i": {
+          "x": 3,
+          "y": 17
+        },
+        "o": {
+          "x": 28,
+          "y": 17
+        }
+      },
+      "phases": [
+        {
+          "key": "forward",
+          "label": "正走（躲避）",
+          "desc": "躲避“追逐者”（过去的自己）",
+          "gsit": 1,
+          "text_color": "#0000BF",
+          "texts": [
+            "不断向前奔跑",
+            "眼前的目标，我已然看到了",
+            "keeps running forward",
+            "i see the goal before me"
+          ]
+        },
+        {
+          "key": "backward",
+          "label": "倒走（吃掉）",
+          "desc": "吃掉“追逐者”（过去的自己）",
+          "gsit": 2,
+          "text_color": "#7F7F00",
+          "texts": [
+            "人们说始终无法摆脱自己的过去",
+            "那，只是无稽之谈",
+            "when someone says you cannot escape your past",
+            "I beg to differ"
+          ]
+        }
+      ]
+    },
+    {
+      "lv": 2,
+      "stpm": 400,
+      "stpm_seconds": 6.666666666666667,
+      "spawn_interval": 160,
+      "spawn_interval_seconds": 2.6666666666666665,
+      "width": 32,
+      "height": 32,
+      "grid": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "x..............................x",
+        "x.......x......................x",
+        "x.......xx.....................x",
+        "x.......xxx....................x",
+        "x.......xxxx...................x",
+        "x.......x......................x",
+        "x.......x......................x",
+        "x.......x......................x",
+        "x.......x......................x",
+        "x..............................x",
+        "x.......o......................x",
+        "x......xxx.....................x",
+        "x.....xxxxx....................x",
+        "x....xxxxxxx...................x",
+        "x...xxxxxxxxx..................x",
+        "x..xxxxxxxxxxx..............i..x",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "coords": {
+        "o": {
+          "x": 8,
+          "y": 18
+        },
+        "i": {
+          "x": 28,
+          "y": 23
+        }
+      },
+      "phases": [
+        {
+          "key": "forward",
+          "label": "正走（躲避）",
+          "desc": "躲避“追逐者”（过去的自己）",
+          "gsit": 1,
+          "text_color": "#0000BF",
+          "texts": [
+            "回头向后看",
+            "会让自己因过去的自己而伤感",
+            "turning back now",
+            "will not solve anything"
+          ]
+        },
+        {
+          "key": "backward",
+          "label": "倒走（吃掉）",
+          "desc": "吃掉“追逐者”（过去的自己）",
+          "gsit": 2,
+          "text_color": "#7F7F00",
+          "texts": [
+            "继续",
+            "不断向前奔跑",
+            "and",
+            "keeps running forward"
+          ]
+        }
+      ]
+    },
+    {
+      "lv": 3,
+      "stpm": 800,
+      "stpm_seconds": 13.333333333333334,
+      "spawn_interval": 160,
+      "spawn_interval_seconds": 2.6666666666666665,
+      "width": 32,
+      "height": 32,
+      "grid": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxx...............x",
+        "xxxxxxxxxxxxxxx................x",
+        "xxxxxxxxxxxxxx.................x",
+        "xxxxxxxxxxxxx.........o........x",
+        "xxxxxxxxxxxx......xxxxxx......xx",
+        "xxxxxxxxxxx......xxxxxx......xxx",
+        "xxxxxxxxxx......xxxxxx......xxxx",
+        "xxxxxxxxx......xxxxxx......xxxxx",
+        "xxxxxxxx......xxxxxx......xxxxxx",
+        "xxxxxxx......xxxxxx......xxxxxxx",
+        "xxxxxx......xxxxxx......xxxxxxxx",
+        "xxxxx......xxxxxx......xxxxxxxxx",
+        "xxxx......xxxxxx......xxxxxxxxxx",
+        "xxx......xxxxxx......xxxxxxxxxxx",
+        "xx......xxxxxx......xxxxxxxxxxxx",
+        "x......xxxxxx......xxxxxxxxxxxxx",
+        "x.....xxxxxx......xxxxxxxxxxxxxx",
+        "x....xxxxxx......xxxxxxxxxxxxxxx",
+        "x...............xxxxxxxxxxxxxxxx",
+        "x..............xxxxxxxxxxxxxxxxx",
+        "x.............xxxxxxxxxxxxxxxxxx",
+        "x..i.........xxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "coords": {
+        "o": {
+          "x": 22,
+          "y": 8
+        },
+        "i": {
+          "x": 3,
+          "y": 26
+        }
+      },
+      "phases": [
+        {
+          "key": "forward",
+          "label": "正走（躲避）",
+          "desc": "躲避“追逐者”（过去的自己）",
+          "gsit": 1,
+          "text_color": "#0000BF",
+          "texts": [
+            "在无尽的轮回中前行",
+            "我避免自己再次犯下曾经的过错",
+            "leading me away from myself in circle",
+            "avoiding mistakes"
+          ]
+        },
+        {
+          "key": "backward",
+          "label": "倒走（吃掉）",
+          "desc": "吃掉“追逐者”（过去的自己）",
+          "gsit": 2,
+          "text_color": "#7F7F00",
+          "texts": [
+            "回头向后看",
+            "眼前的目标，我已然看到了",
+            "turning back now,",
+            "i see the goal before me"
+          ]
+        }
+      ]
+    },
+    {
+      "lv": 4,
+      "stpm": 600,
+      "stpm_seconds": 10.0,
+      "spawn_interval": 160,
+      "spawn_interval_seconds": 2.6666666666666665,
+      "width": 32,
+      "height": 32,
+      "grid": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xx............................xx",
+        "x..............................x",
+        "x..............................x",
+        "x...........................o.xx",
+        "x.....xxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "x....xxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "x....xxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "x....xxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "x....xxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "x....xxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "x.....xxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "x.............................xx",
+        "x..............................x",
+        "x..............................x",
+        "xx.............................x",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxx.....x",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxx....x",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxx....x",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxx....x",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxx....x",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxx....x",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxx.....x",
+        "xx.............................x",
+        "x..............................x",
+        "x..............................x",
+        "xx.i..........................xx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "coords": {
+        "o": {
+          "x": 28,
+          "y": 6
+        },
+        "i": {
+          "x": 3,
+          "y": 28
+        }
+      },
+      "phases": [
+        {
+          "key": "forward",
+          "label": "正走（躲避）",
+          "desc": "躲避“追逐者”（过去的自己）",
+          "gsit": 1,
+          "text_color": "#0000BF",
+          "texts": [
+            "我记得过去的一切",
+            "我知道时间，时间是可怕的敌人",
+            "time is the enemy",
+            "i remember all too well"
+          ]
+        },
+        {
+          "key": "backward",
+          "label": "倒走（吃掉）",
+          "desc": "吃掉“追逐者”（过去的自己）",
+          "gsit": 2,
+          "text_color": "#7F7F00",
+          "texts": [
+            "在无尽的轮回中前行",
+            "会让自己因过去的自己而伤感",
+            "leading me away from myself in circle",
+            "will not solve anything"
+          ]
+        }
+      ]
+    },
+    {
+      "lv": 5,
+      "stpm": 800,
+      "stpm_seconds": 13.333333333333334,
+      "spawn_interval": 160,
+      "spawn_interval_seconds": 2.6666666666666665,
+      "width": 32,
+      "height": 32,
+      "grid": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xx......xxxxxxxxxxxxxxxx......xx",
+        "xx.......xxxxxxxxxxxxxx.......xx",
+        "xxx..........................xxx",
+        "xxx..........................xxx",
+        "xxxx....i..............o....xxxx",
+        "xxxx....x..............x....xxxx",
+        "xxxxx...x..............x...xxxxx",
+        "xxxxx...x..............x...xxxxx",
+        "xxxxxx..x..............x..xxxxxx",
+        "xxxxxx..xx............xx..xxxxxx",
+        "xxxxxx..xx............xx..xxxxxx",
+        "xxxxxx..xxx..........xxx..xxxxxx",
+        "xxxxxx..xxxxx......xxxxx..xxxxxx",
+        "xxxxxx..xxxxxxx..xxxxxxx..xxxxxx",
+        "xxxxxx..xxxxxxx..xxxxxxx..xxxxxx",
+        "xxxxxx..xxxxx......xxxxx..xxxxxx",
+        "xxxxxx..xxx..........xxx..xxxxxx",
+        "xxxxxx..xx............xx..xxxxxx",
+        "xxxxxx..xx............xx..xxxxxx",
+        "xxxxxx..x..............x..xxxxxx",
+        "xxxxx...x..............x...xxxxx",
+        "xxxxx...x..............x...xxxxx",
+        "xxxx....x..............x....xxxx",
+        "xxxx........................xxxx",
+        "xxx..........................xxx",
+        "xxx..........................xxx",
+        "xx.......xxxxxxxxxxxxxx......xxx",
+        "xx......xxxxxxxxxxxxxxxx.....xxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "coords": {
+        "i": {
+          "x": 8,
+          "y": 6
+        },
+        "o": {
+          "x": 23,
+          "y": 6
+        }
+      },
+      "phases": [
+        {
+          "key": "forward",
+          "label": "正走（躲避）",
+          "desc": "躲避“追逐者”（过去的自己）",
+          "gsit": 1,
+          "text_color": "#0000BF",
+          "texts": [
+            "命运决定了我是谁",
+            "它们是我不可分离的一部分",
+            "i know now that",
+            "fortune are part of who i am"
+          ]
+        },
+        {
+          "key": "backward",
+          "label": "倒走（吃掉）",
+          "desc": "吃掉“追逐者”（过去的自己）",
+          "gsit": 2,
+          "text_color": "#7F7F00",
+          "texts": [
+            "我记得过去的一切",
+            "我避免自己再次犯下曾经的过错",
+            "avoiding mistakes",
+            "i remember all too well"
+          ]
+        }
+      ]
+    },
+    {
+      "lv": 6,
+      "stpm": 800,
+      "stpm_seconds": 13.333333333333334,
+      "spawn_interval": 160,
+      "spawn_interval_seconds": 2.6666666666666665,
+      "width": 32,
+      "height": 32,
+      "grid": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxx.........xxxxxx.........xxxx",
+        "xxx...........xxxx...........xxx",
+        "xx.............xx.............xx",
+        "x........o.....................x",
+        "x.....xxxxxxx......xxxxxxx.....x",
+        "x....xxxxxxxxx....xxxxxxxxx....x",
+        "x....xxxxxxxxx....xxxxxxxxx....x",
+        "x....xxxxxxxxx....xxxxxxxxx....x",
+        "x....xxxxxxxxx....xxxxxxxxx....x",
+        "x....xxxxxxxxx....xxxxxxxxx....x",
+        "x....xxxxxxxxx....xxxxxxxxx....x",
+        "x....xxxxxxxxx....xxxxxxxxx....x",
+        "x....xxxxxxxxx....xxxxxxxxx....x",
+        "x....xxxxxxxxx....xxxxxxxxx....x",
+        "x....xxxxxxxxx....xxxxxxxxx....x",
+        "x.....xxxxxxx......xxxxxxx.....x",
+        "x..............................x",
+        "xx.............xx.............xx",
+        "xxx...........xxxx...........xxx",
+        "xxxx.........xxxxxx......i..xxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "coords": {
+        "o": {
+          "x": 9,
+          "y": 9
+        },
+        "i": {
+          "x": 25,
+          "y": 25
+        }
+      },
+      "phases": [
+        {
+          "key": "forward",
+          "label": "正走（躲避）",
+          "desc": "躲避“追逐者”（过去的自己）",
+          "gsit": 1,
+          "text_color": "#0000BF",
+          "texts": [
+            "那些时间构成的碎片",
+            "它们已从我身边逝去，成为了过客",
+            "these fractions of my past",
+            "have already passed me by"
+          ]
+        },
+        {
+          "key": "backward",
+          "label": "倒走（吃掉）",
+          "desc": "吃掉“追逐者”（过去的自己）",
+          "gsit": 2,
+          "text_color": "#7F7F00",
+          "texts": [
+            "命运决定了我是谁",
+            "因为我知道时间，时间是可怕的敌人",
+            "i know now that fortune",
+            "time is the enemy"
+          ]
+        }
+      ]
+    },
+    {
+      "lv": 7,
+      "stpm": 1200,
+      "stpm_seconds": 20.0,
+      "spawn_interval": 160,
+      "spawn_interval_seconds": 2.6666666666666665,
+      "width": 32,
+      "height": 32,
+      "grid": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxx..........x",
+        "xxxxxxxxxxxxxxxxx............o.x",
+        "xxxxxxxxxxxxx................xxx",
+        "xxxxxxxxx................x.....x",
+        "xxxxx................x.........x",
+        "x................x.............x",
+        "x............x.................x",
+        "x........x.....................x",
+        "x....xxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xx.....xxxxxxxxxxxxxxxxxxxxxxxxx",
+        "x..........xxxxxxxxxxxxxxxxxxxxx",
+        "x..............xxxxxxxxxxxxxxxxx",
+        "x.x................xxxxxxxxxxxxx",
+        "x.....x................xxxxxxxxx",
+        "x.........x................xxxxx",
+        "x.............x................x",
+        "x.................x............x",
+        "x.....................x........x",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxx....x",
+        "xxxxxxxxxxxxxxxxxxxxxxxxx.....xx",
+        "xxxxxxxxxxxxxxxxxxxxx..........x",
+        "xxxxxxxxxxxxxxxxx..............x",
+        "xxxxxxxxxxxxx................x.x",
+        "xxxxxxxxx................x.....x",
+        "xxxxx................x.........x",
+        "x................x.............x",
+        "x............x.................x",
+        "x........x.....................x",
+        "x.i..x.........................x",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "coords": {
+        "o": {
+          "x": 29,
+          "y": 2
+        },
+        "i": {
+          "x": 2,
+          "y": 29
+        }
+      },
+      "phases": [
+        {
+          "key": "forward",
+          "label": "正走（躲避）",
+          "desc": "躲避“追逐者”（过去的自己）",
+          "gsit": 1,
+          "text_color": "#0000BF",
+          "texts": [
+            "曾经的美梦已经不在",
+            "是唯一让我感到惋惜的事",
+            "why is it that regrets",
+            "is the only things on my dreams"
+          ]
+        },
+        {
+          "key": "backward",
+          "label": "倒走（吃掉）",
+          "desc": "吃掉“追逐者”（过去的自己）",
+          "gsit": 2,
+          "text_color": "#7F7F00",
+          "texts": [
+            "那些时间构成的碎片",
+            "它们是我不可分离的一部分",
+            "these fractions of my past",
+            "are part of who i am"
+          ]
+        }
+      ]
+    },
+    {
+      "lv": 8,
+      "stpm": 1400,
+      "stpm_seconds": 23.333333333333332,
+      "spawn_interval": 160,
+      "spawn_interval_seconds": 2.6666666666666665,
+      "width": 32,
+      "height": 32,
+      "grid": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "x..............................x",
+        "x..............................x",
+        "x..............................x",
+        "x..............................x",
+        "x...........................i..x",
+        "x..xx..xx..xx..xx..xx..xx..xx..x",
+        "x..............................x",
+        "x..............................x",
+        "x..............................x",
+        "x..............................x",
+        "x..............................x",
+        "x..xx..xx..xx..xx..xx..xx..xx..x",
+        "x..............................x",
+        "x..............................x",
+        "x..............................x",
+        "x..............................x",
+        "x..............................x",
+        "x..xx..xx..xx..xx..xx..xx..xx..x",
+        "x..............................x",
+        "x..............................x",
+        "x..............................x",
+        "x..............................x",
+        "x...........................o..x",
+        "x..xx..xx..xx..xx..xx..xx..xx..x",
+        "x..............................x",
+        "x..............................x",
+        "x..............................x",
+        "x..............................x",
+        "x..............................x",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "coords": {
+        "i": {
+          "x": 28,
+          "y": 5
+        },
+        "o": {
+          "x": 28,
+          "y": 23
+        }
+      },
+      "phases": [
+        {
+          "key": "forward",
+          "label": "正走（躲避）",
+          "desc": "躲避“追逐者”（过去的自己）",
+          "gsit": 1,
+          "text_color": "#0000BF",
+          "texts": [
+            "让自己保持清醒判断世间的大是大非",
+            "是非常重要的",
+            "it is all important",
+            "cloud my judgement success or failure"
+          ]
+        },
+        {
+          "key": "backward",
+          "label": "倒走（吃掉）",
+          "desc": "吃掉“追逐者”（过去的自己）",
+          "gsit": 2,
+          "text_color": "#7F7F00",
+          "texts": [
+            "曾经的美梦已经不在",
+            "它们已从我身边逝去，成为了过客",
+            "the only things on my dreams",
+            "have already passed me by"
+          ]
+        }
+      ]
+    },
+    {
+      "lv": 9,
+      "stpm": 2000,
+      "stpm_seconds": 33.333333333333336,
+      "spawn_interval": 160,
+      "spawn_interval_seconds": 2.6666666666666665,
+      "width": 32,
+      "height": 32,
+      "grid": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "x..............................x",
+        "x..............................x",
+        "x..............................x",
+        "x..............................x",
+        "x..............................x",
+        "x.o.i..........................x",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "coords": {
+        "o": {
+          "x": 2,
+          "y": 18
+        },
+        "i": {
+          "x": 4,
+          "y": 18
+        }
+      },
+      "phases": [
+        {
+          "key": "forward",
+          "label": "正走（躲避）",
+          "desc": "躲避“追逐者”（过去的自己）",
+          "gsit": 1,
+          "text_color": "#0000BF",
+          "texts": [
+            "然而回到原点的那一刻",
+            "是不可避免的",
+            "However the moment back to my self reflection",
+            "is avoidable"
+          ]
+        },
+        {
+          "key": "backward",
+          "label": "倒走（吃掉）",
+          "desc": "吃掉“追逐者”（过去的自己）",
+          "gsit": 2,
+          "text_color": "#7F7F00",
+          "texts": [
+            "让自己保持清醒判断世间的大是大非",
+            "是唯一让我感到惋惜的事",
+            "why is it that regrets is",
+            "cloud my judgement success or failure"
+          ]
+        }
+      ]
+    }
+  ]
+}

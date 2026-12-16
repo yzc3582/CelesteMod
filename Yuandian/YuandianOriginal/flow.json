@@ -1,4 +1,5 @@
 {
+  "version": "剧情配对版（正走进入 ↔ 倒走通过）；上一版在 初版/",
   "source": {
     "dat": "game/yuandian.dat",
     "encoding": "GBK",
@@ -203,6 +204,610 @@
     "loop": "back to room 0 forward",
     "escape": "room 0 marker e closes the window in gsit=0"
   },
+  "story": {
+    "pairing_rule": "配对 N（房间 N，N=1..9）：正走进入剧情 = 房间 N-1 的正走过关剧情；倒走通过剧情 = 房间 N 的倒走过关剧情。房间 9 正走过关后的剧情是单独的转折剧情。",
+    "pairs": [
+      {
+        "pair_room": 1,
+        "enter": {
+          "pair_room": 1,
+          "role": "正走进入剧情",
+          "source_room": 0,
+          "source_phase": "forward",
+          "source_label": "正走",
+          "color_hex": "#0000BF",
+          "texts": [
+            "如果说",
+            "人始终无法摆脱自己的过去",
+            "when people say",
+            "you can't escape your past"
+          ],
+          "display_window": "在房间 0 到达过关门 o 后、进入房间 1 前显示"
+        },
+        "pass": {
+          "pair_room": 1,
+          "role": "倒走通过剧情",
+          "source_room": 1,
+          "source_phase": "backward",
+          "source_label": "倒走",
+          "color_hex": "#7F7F00",
+          "texts": [
+            "人们说始终无法摆脱自己的过去",
+            "那，只是无稽之谈",
+            "when someone says you cannot escape your past",
+            "I beg to differ"
+          ],
+          "display_window": "在房间 1 倒走回到起点 i 后、进入房间 0 前显示"
+        }
+      },
+      {
+        "pair_room": 2,
+        "enter": {
+          "pair_room": 2,
+          "role": "正走进入剧情",
+          "source_room": 1,
+          "source_phase": "forward",
+          "source_label": "正走",
+          "color_hex": "#0000BF",
+          "texts": [
+            "不断向前奔跑",
+            "眼前的目标，我已然看到了",
+            "keeps running forward",
+            "i see the goal before me"
+          ],
+          "display_window": "在房间 1 到达过关门 o 后、进入房间 2 前显示"
+        },
+        "pass": {
+          "pair_room": 2,
+          "role": "倒走通过剧情",
+          "source_room": 2,
+          "source_phase": "backward",
+          "source_label": "倒走",
+          "color_hex": "#7F7F00",
+          "texts": [
+            "继续",
+            "不断向前奔跑",
+            "and",
+            "keeps running forward"
+          ],
+          "display_window": "在房间 2 倒走回到起点 i 后、进入房间 1 前显示"
+        }
+      },
+      {
+        "pair_room": 3,
+        "enter": {
+          "pair_room": 3,
+          "role": "正走进入剧情",
+          "source_room": 2,
+          "source_phase": "forward",
+          "source_label": "正走",
+          "color_hex": "#0000BF",
+          "texts": [
+            "回头向后看",
+            "会让自己因过去的自己而伤感",
+            "turning back now",
+            "will not solve anything"
+          ],
+          "display_window": "在房间 2 到达过关门 o 后、进入房间 3 前显示"
+        },
+        "pass": {
+          "pair_room": 3,
+          "role": "倒走通过剧情",
+          "source_room": 3,
+          "source_phase": "backward",
+          "source_label": "倒走",
+          "color_hex": "#7F7F00",
+          "texts": [
+            "回头向后看",
+            "眼前的目标，我已然看到了",
+            "turning back now,",
+            "i see the goal before me"
+          ],
+          "display_window": "在房间 3 倒走回到起点 i 后、进入房间 2 前显示"
+        }
+      },
+      {
+        "pair_room": 4,
+        "enter": {
+          "pair_room": 4,
+          "role": "正走进入剧情",
+          "source_room": 3,
+          "source_phase": "forward",
+          "source_label": "正走",
+          "color_hex": "#0000BF",
+          "texts": [
+            "在无尽的轮回中前行",
+            "我避免自己再次犯下曾经的过错",
+            "leading me away from myself in circle",
+            "avoiding mistakes"
+          ],
+          "display_window": "在房间 3 到达过关门 o 后、进入房间 4 前显示"
+        },
+        "pass": {
+          "pair_room": 4,
+          "role": "倒走通过剧情",
+          "source_room": 4,
+          "source_phase": "backward",
+          "source_label": "倒走",
+          "color_hex": "#7F7F00",
+          "texts": [
+            "在无尽的轮回中前行",
+            "会让自己因过去的自己而伤感",
+            "leading me away from myself in circle",
+            "will not solve anything"
+          ],
+          "display_window": "在房间 4 倒走回到起点 i 后、进入房间 3 前显示"
+        }
+      },
+      {
+        "pair_room": 5,
+        "enter": {
+          "pair_room": 5,
+          "role": "正走进入剧情",
+          "source_room": 4,
+          "source_phase": "forward",
+          "source_label": "正走",
+          "color_hex": "#0000BF",
+          "texts": [
+            "我记得过去的一切",
+            "我知道时间，时间是可怕的敌人",
+            "time is the enemy",
+            "i remember all too well"
+          ],
+          "display_window": "在房间 4 到达过关门 o 后、进入房间 5 前显示"
+        },
+        "pass": {
+          "pair_room": 5,
+          "role": "倒走通过剧情",
+          "source_room": 5,
+          "source_phase": "backward",
+          "source_label": "倒走",
+          "color_hex": "#7F7F00",
+          "texts": [
+            "我记得过去的一切",
+            "我避免自己再次犯下曾经的过错",
+            "avoiding mistakes",
+            "i remember all too well"
+          ],
+          "display_window": "在房间 5 倒走回到起点 i 后、进入房间 4 前显示"
+        }
+      },
+      {
+        "pair_room": 6,
+        "enter": {
+          "pair_room": 6,
+          "role": "正走进入剧情",
+          "source_room": 5,
+          "source_phase": "forward",
+          "source_label": "正走",
+          "color_hex": "#0000BF",
+          "texts": [
+            "命运决定了我是谁",
+            "它们是我不可分离的一部分",
+            "i know now that",
+            "fortune are part of who i am"
+          ],
+          "display_window": "在房间 5 到达过关门 o 后、进入房间 6 前显示"
+        },
+        "pass": {
+          "pair_room": 6,
+          "role": "倒走通过剧情",
+          "source_room": 6,
+          "source_phase": "backward",
+          "source_label": "倒走",
+          "color_hex": "#7F7F00",
+          "texts": [
+            "命运决定了我是谁",
+            "因为我知道时间，时间是可怕的敌人",
+            "i know now that fortune",
+            "time is the enemy"
+          ],
+          "display_window": "在房间 6 倒走回到起点 i 后、进入房间 5 前显示"
+        }
+      },
+      {
+        "pair_room": 7,
+        "enter": {
+          "pair_room": 7,
+          "role": "正走进入剧情",
+          "source_room": 6,
+          "source_phase": "forward",
+          "source_label": "正走",
+          "color_hex": "#0000BF",
+          "texts": [
+            "那些时间构成的碎片",
+            "它们已从我身边逝去，成为了过客",
+            "these fractions of my past",
+            "have already passed me by"
+          ],
+          "display_window": "在房间 6 到达过关门 o 后、进入房间 7 前显示"
+        },
+        "pass": {
+          "pair_room": 7,
+          "role": "倒走通过剧情",
+          "source_room": 7,
+          "source_phase": "backward",
+          "source_label": "倒走",
+          "color_hex": "#7F7F00",
+          "texts": [
+            "那些时间构成的碎片",
+            "它们是我不可分离的一部分",
+            "these fractions of my past",
+            "are part of who i am"
+          ],
+          "display_window": "在房间 7 倒走回到起点 i 后、进入房间 6 前显示"
+        }
+      },
+      {
+        "pair_room": 8,
+        "enter": {
+          "pair_room": 8,
+          "role": "正走进入剧情",
+          "source_room": 7,
+          "source_phase": "forward",
+          "source_label": "正走",
+          "color_hex": "#0000BF",
+          "texts": [
+            "曾经的美梦已经不在",
+            "是唯一让我感到惋惜的事",
+            "why is it that regrets",
+            "is the only things on my dreams"
+          ],
+          "display_window": "在房间 7 到达过关门 o 后、进入房间 8 前显示"
+        },
+        "pass": {
+          "pair_room": 8,
+          "role": "倒走通过剧情",
+          "source_room": 8,
+          "source_phase": "backward",
+          "source_label": "倒走",
+          "color_hex": "#7F7F00",
+          "texts": [
+            "曾经的美梦已经不在",
+            "它们已从我身边逝去，成为了过客",
+            "the only things on my dreams",
+            "have already passed me by"
+          ],
+          "display_window": "在房间 8 倒走回到起点 i 后、进入房间 7 前显示"
+        }
+      },
+      {
+        "pair_room": 9,
+        "enter": {
+          "pair_room": 9,
+          "role": "正走进入剧情",
+          "source_room": 8,
+          "source_phase": "forward",
+          "source_label": "正走",
+          "color_hex": "#0000BF",
+          "texts": [
+            "让自己保持清醒判断世间的大是大非",
+            "是非常重要的",
+            "it is all important",
+            "cloud my judgement success or failure"
+          ],
+          "display_window": "在房间 8 到达过关门 o 后、进入房间 9 前显示"
+        },
+        "pass": {
+          "pair_room": 9,
+          "role": "倒走通过剧情",
+          "source_room": 9,
+          "source_phase": "backward",
+          "source_label": "倒走",
+          "color_hex": "#7F7F00",
+          "texts": [
+            "让自己保持清醒判断世间的大是大非",
+            "是唯一让我感到惋惜的事",
+            "why is it that regrets is",
+            "cloud my judgement success or failure"
+          ],
+          "display_window": "在房间 9 倒走回到起点 i 后、进入房间 8 前显示"
+        }
+      }
+    ],
+    "turn": {
+      "pair_room": null,
+      "role": "转折剧情",
+      "source_room": 9,
+      "source_phase": "forward",
+      "source_label": "正走",
+      "color_hex": "#0000BF",
+      "texts": [
+        "然而回到原点的那一刻",
+        "是不可避免的",
+        "However the moment back to my self reflection",
+        "is avoidable"
+      ],
+      "display_window": "在房间 9 正走到达过关门 o 后、转身进入倒走前显示（无配对）"
+    },
+    "play_order": [
+      {
+        "pair_room": 1,
+        "role": "正走进入剧情",
+        "source_room": 0,
+        "source_phase": "forward",
+        "source_label": "正走",
+        "color_hex": "#0000BF",
+        "texts": [
+          "如果说",
+          "人始终无法摆脱自己的过去",
+          "when people say",
+          "you can't escape your past"
+        ],
+        "display_window": "在房间 0 到达过关门 o 后、进入房间 1 前显示"
+      },
+      {
+        "pair_room": 2,
+        "role": "正走进入剧情",
+        "source_room": 1,
+        "source_phase": "forward",
+        "source_label": "正走",
+        "color_hex": "#0000BF",
+        "texts": [
+          "不断向前奔跑",
+          "眼前的目标，我已然看到了",
+          "keeps running forward",
+          "i see the goal before me"
+        ],
+        "display_window": "在房间 1 到达过关门 o 后、进入房间 2 前显示"
+      },
+      {
+        "pair_room": 3,
+        "role": "正走进入剧情",
+        "source_room": 2,
+        "source_phase": "forward",
+        "source_label": "正走",
+        "color_hex": "#0000BF",
+        "texts": [
+          "回头向后看",
+          "会让自己因过去的自己而伤感",
+          "turning back now",
+          "will not solve anything"
+        ],
+        "display_window": "在房间 2 到达过关门 o 后、进入房间 3 前显示"
+      },
+      {
+        "pair_room": 4,
+        "role": "正走进入剧情",
+        "source_room": 3,
+        "source_phase": "forward",
+        "source_label": "正走",
+        "color_hex": "#0000BF",
+        "texts": [
+          "在无尽的轮回中前行",
+          "我避免自己再次犯下曾经的过错",
+          "leading me away from myself in circle",
+          "avoiding mistakes"
+        ],
+        "display_window": "在房间 3 到达过关门 o 后、进入房间 4 前显示"
+      },
+      {
+        "pair_room": 5,
+        "role": "正走进入剧情",
+        "source_room": 4,
+        "source_phase": "forward",
+        "source_label": "正走",
+        "color_hex": "#0000BF",
+        "texts": [
+          "我记得过去的一切",
+          "我知道时间，时间是可怕的敌人",
+          "time is the enemy",
+          "i remember all too well"
+        ],
+        "display_window": "在房间 4 到达过关门 o 后、进入房间 5 前显示"
+      },
+      {
+        "pair_room": 6,
+        "role": "正走进入剧情",
+        "source_room": 5,
+        "source_phase": "forward",
+        "source_label": "正走",
+        "color_hex": "#0000BF",
+        "texts": [
+          "命运决定了我是谁",
+          "它们是我不可分离的一部分",
+          "i know now that",
+          "fortune are part of who i am"
+        ],
+        "display_window": "在房间 5 到达过关门 o 后、进入房间 6 前显示"
+      },
+      {
+        "pair_room": 7,
+        "role": "正走进入剧情",
+        "source_room": 6,
+        "source_phase": "forward",
+        "source_label": "正走",
+        "color_hex": "#0000BF",
+        "texts": [
+          "那些时间构成的碎片",
+          "它们已从我身边逝去，成为了过客",
+          "these fractions of my past",
+          "have already passed me by"
+        ],
+        "display_window": "在房间 6 到达过关门 o 后、进入房间 7 前显示"
+      },
+      {
+        "pair_room": 8,
+        "role": "正走进入剧情",
+        "source_room": 7,
+        "source_phase": "forward",
+        "source_label": "正走",
+        "color_hex": "#0000BF",
+        "texts": [
+          "曾经的美梦已经不在",
+          "是唯一让我感到惋惜的事",
+          "why is it that regrets",
+          "is the only things on my dreams"
+        ],
+        "display_window": "在房间 7 到达过关门 o 后、进入房间 8 前显示"
+      },
+      {
+        "pair_room": 9,
+        "role": "正走进入剧情",
+        "source_room": 8,
+        "source_phase": "forward",
+        "source_label": "正走",
+        "color_hex": "#0000BF",
+        "texts": [
+          "让自己保持清醒判断世间的大是大非",
+          "是非常重要的",
+          "it is all important",
+          "cloud my judgement success or failure"
+        ],
+        "display_window": "在房间 8 到达过关门 o 后、进入房间 9 前显示"
+      },
+      {
+        "pair_room": null,
+        "role": "转折剧情",
+        "source_room": 9,
+        "source_phase": "forward",
+        "source_label": "正走",
+        "color_hex": "#0000BF",
+        "texts": [
+          "然而回到原点的那一刻",
+          "是不可避免的",
+          "However the moment back to my self reflection",
+          "is avoidable"
+        ],
+        "display_window": "在房间 9 正走到达过关门 o 后、转身进入倒走前显示（无配对）"
+      },
+      {
+        "pair_room": 9,
+        "role": "倒走通过剧情",
+        "source_room": 9,
+        "source_phase": "backward",
+        "source_label": "倒走",
+        "color_hex": "#7F7F00",
+        "texts": [
+          "让自己保持清醒判断世间的大是大非",
+          "是唯一让我感到惋惜的事",
+          "why is it that regrets is",
+          "cloud my judgement success or failure"
+        ],
+        "display_window": "在房间 9 倒走回到起点 i 后、进入房间 8 前显示"
+      },
+      {
+        "pair_room": 8,
+        "role": "倒走通过剧情",
+        "source_room": 8,
+        "source_phase": "backward",
+        "source_label": "倒走",
+        "color_hex": "#7F7F00",
+        "texts": [
+          "曾经的美梦已经不在",
+          "它们已从我身边逝去，成为了过客",
+          "the only things on my dreams",
+          "have already passed me by"
+        ],
+        "display_window": "在房间 8 倒走回到起点 i 后、进入房间 7 前显示"
+      },
+      {
+        "pair_room": 7,
+        "role": "倒走通过剧情",
+        "source_room": 7,
+        "source_phase": "backward",
+        "source_label": "倒走",
+        "color_hex": "#7F7F00",
+        "texts": [
+          "那些时间构成的碎片",
+          "它们是我不可分离的一部分",
+          "these fractions of my past",
+          "are part of who i am"
+        ],
+        "display_window": "在房间 7 倒走回到起点 i 后、进入房间 6 前显示"
+      },
+      {
+        "pair_room": 6,
+        "role": "倒走通过剧情",
+        "source_room": 6,
+        "source_phase": "backward",
+        "source_label": "倒走",
+        "color_hex": "#7F7F00",
+        "texts": [
+          "命运决定了我是谁",
+          "因为我知道时间，时间是可怕的敌人",
+          "i know now that fortune",
+          "time is the enemy"
+        ],
+        "display_window": "在房间 6 倒走回到起点 i 后、进入房间 5 前显示"
+      },
+      {
+        "pair_room": 5,
+        "role": "倒走通过剧情",
+        "source_room": 5,
+        "source_phase": "backward",
+        "source_label": "倒走",
+        "color_hex": "#7F7F00",
+        "texts": [
+          "我记得过去的一切",
+          "我避免自己再次犯下曾经的过错",
+          "avoiding mistakes",
+          "i remember all too well"
+        ],
+        "display_window": "在房间 5 倒走回到起点 i 后、进入房间 4 前显示"
+      },
+      {
+        "pair_room": 4,
+        "role": "倒走通过剧情",
+        "source_room": 4,
+        "source_phase": "backward",
+        "source_label": "倒走",
+        "color_hex": "#7F7F00",
+        "texts": [
+          "在无尽的轮回中前行",
+          "会让自己因过去的自己而伤感",
+          "leading me away from myself in circle",
+          "will not solve anything"
+        ],
+        "display_window": "在房间 4 倒走回到起点 i 后、进入房间 3 前显示"
+      },
+      {
+        "pair_room": 3,
+        "role": "倒走通过剧情",
+        "source_room": 3,
+        "source_phase": "backward",
+        "source_label": "倒走",
+        "color_hex": "#7F7F00",
+        "texts": [
+          "回头向后看",
+          "眼前的目标，我已然看到了",
+          "turning back now,",
+          "i see the goal before me"
+        ],
+        "display_window": "在房间 3 倒走回到起点 i 后、进入房间 2 前显示"
+      },
+      {
+        "pair_room": 2,
+        "role": "倒走通过剧情",
+        "source_room": 2,
+        "source_phase": "backward",
+        "source_label": "倒走",
+        "color_hex": "#7F7F00",
+        "texts": [
+          "继续",
+          "不断向前奔跑",
+          "and",
+          "keeps running forward"
+        ],
+        "display_window": "在房间 2 倒走回到起点 i 后、进入房间 1 前显示"
+      },
+      {
+        "pair_room": 1,
+        "role": "倒走通过剧情",
+        "source_room": 1,
+        "source_phase": "backward",
+        "source_label": "倒走",
+        "color_hex": "#7F7F00",
+        "texts": [
+          "人们说始终无法摆脱自己的过去",
+          "那，只是无稽之谈",
+          "when someone says you cannot escape your past",
+          "I beg to differ"
+        ],
+        "display_window": "在房间 1 倒走回到起点 i 后、进入房间 0 前显示"
+      }
+    ]
+  },
   "rooms": [
     {
       "lv": 0,
@@ -266,13 +871,7 @@
           "label": "正走（序章）",
           "desc": "正走；此时过去的自己只显示、不触发碰撞",
           "gsit": 0,
-          "text_color": "#0000BF",
-          "texts": [
-            "如果说",
-            "人始终无法摆脱自己的过去",
-            "when people say",
-            "you can't escape your past"
-          ]
+          "text_color": "#0000BF"
         }
       ]
     },
@@ -334,26 +933,14 @@
           "label": "正走（躲避）",
           "desc": "躲避“追逐者”（过去的自己）",
           "gsit": 1,
-          "text_color": "#0000BF",
-          "texts": [
-            "不断向前奔跑",
-            "眼前的目标，我已然看到了",
-            "keeps running forward",
-            "i see the goal before me"
-          ]
+          "text_color": "#0000BF"
         },
         {
           "key": "backward",
           "label": "倒走（吃掉）",
           "desc": "吃掉“追逐者”（过去的自己）",
           "gsit": 2,
-          "text_color": "#7F7F00",
-          "texts": [
-            "人们说始终无法摆脱自己的过去",
-            "那，只是无稽之谈",
-            "when someone says you cannot escape your past",
-            "I beg to differ"
-          ]
+          "text_color": "#7F7F00"
         }
       ]
     },
@@ -415,26 +1002,14 @@
           "label": "正走（躲避）",
           "desc": "躲避“追逐者”（过去的自己）",
           "gsit": 1,
-          "text_color": "#0000BF",
-          "texts": [
-            "回头向后看",
-            "会让自己因过去的自己而伤感",
-            "turning back now",
-            "will not solve anything"
-          ]
+          "text_color": "#0000BF"
         },
         {
           "key": "backward",
           "label": "倒走（吃掉）",
           "desc": "吃掉“追逐者”（过去的自己）",
           "gsit": 2,
-          "text_color": "#7F7F00",
-          "texts": [
-            "继续",
-            "不断向前奔跑",
-            "and",
-            "keeps running forward"
-          ]
+          "text_color": "#7F7F00"
         }
       ]
     },
@@ -496,26 +1071,14 @@
           "label": "正走（躲避）",
           "desc": "躲避“追逐者”（过去的自己）",
           "gsit": 1,
-          "text_color": "#0000BF",
-          "texts": [
-            "在无尽的轮回中前行",
-            "我避免自己再次犯下曾经的过错",
-            "leading me away from myself in circle",
-            "avoiding mistakes"
-          ]
+          "text_color": "#0000BF"
         },
         {
           "key": "backward",
           "label": "倒走（吃掉）",
           "desc": "吃掉“追逐者”（过去的自己）",
           "gsit": 2,
-          "text_color": "#7F7F00",
-          "texts": [
-            "回头向后看",
-            "眼前的目标，我已然看到了",
-            "turning back now,",
-            "i see the goal before me"
-          ]
+          "text_color": "#7F7F00"
         }
       ]
     },
@@ -577,26 +1140,14 @@
           "label": "正走（躲避）",
           "desc": "躲避“追逐者”（过去的自己）",
           "gsit": 1,
-          "text_color": "#0000BF",
-          "texts": [
-            "我记得过去的一切",
-            "我知道时间，时间是可怕的敌人",
-            "time is the enemy",
-            "i remember all too well"
-          ]
+          "text_color": "#0000BF"
         },
         {
           "key": "backward",
           "label": "倒走（吃掉）",
           "desc": "吃掉“追逐者”（过去的自己）",
           "gsit": 2,
-          "text_color": "#7F7F00",
-          "texts": [
-            "在无尽的轮回中前行",
-            "会让自己因过去的自己而伤感",
-            "leading me away from myself in circle",
-            "will not solve anything"
-          ]
+          "text_color": "#7F7F00"
         }
       ]
     },
@@ -658,26 +1209,14 @@
           "label": "正走（躲避）",
           "desc": "躲避“追逐者”（过去的自己）",
           "gsit": 1,
-          "text_color": "#0000BF",
-          "texts": [
-            "命运决定了我是谁",
-            "它们是我不可分离的一部分",
-            "i know now that",
-            "fortune are part of who i am"
-          ]
+          "text_color": "#0000BF"
         },
         {
           "key": "backward",
           "label": "倒走（吃掉）",
           "desc": "吃掉“追逐者”（过去的自己）",
           "gsit": 2,
-          "text_color": "#7F7F00",
-          "texts": [
-            "我记得过去的一切",
-            "我避免自己再次犯下曾经的过错",
-            "avoiding mistakes",
-            "i remember all too well"
-          ]
+          "text_color": "#7F7F00"
         }
       ]
     },
@@ -739,26 +1278,14 @@
           "label": "正走（躲避）",
           "desc": "躲避“追逐者”（过去的自己）",
           "gsit": 1,
-          "text_color": "#0000BF",
-          "texts": [
-            "那些时间构成的碎片",
-            "它们已从我身边逝去，成为了过客",
-            "these fractions of my past",
-            "have already passed me by"
-          ]
+          "text_color": "#0000BF"
         },
         {
           "key": "backward",
           "label": "倒走（吃掉）",
           "desc": "吃掉“追逐者”（过去的自己）",
           "gsit": 2,
-          "text_color": "#7F7F00",
-          "texts": [
-            "命运决定了我是谁",
-            "因为我知道时间，时间是可怕的敌人",
-            "i know now that fortune",
-            "time is the enemy"
-          ]
+          "text_color": "#7F7F00"
         }
       ]
     },
@@ -820,26 +1347,14 @@
           "label": "正走（躲避）",
           "desc": "躲避“追逐者”（过去的自己）",
           "gsit": 1,
-          "text_color": "#0000BF",
-          "texts": [
-            "曾经的美梦已经不在",
-            "是唯一让我感到惋惜的事",
-            "why is it that regrets",
-            "is the only things on my dreams"
-          ]
+          "text_color": "#0000BF"
         },
         {
           "key": "backward",
           "label": "倒走（吃掉）",
           "desc": "吃掉“追逐者”（过去的自己）",
           "gsit": 2,
-          "text_color": "#7F7F00",
-          "texts": [
-            "那些时间构成的碎片",
-            "它们是我不可分离的一部分",
-            "these fractions of my past",
-            "are part of who i am"
-          ]
+          "text_color": "#7F7F00"
         }
       ]
     },
@@ -901,26 +1416,14 @@
           "label": "正走（躲避）",
           "desc": "躲避“追逐者”（过去的自己）",
           "gsit": 1,
-          "text_color": "#0000BF",
-          "texts": [
-            "让自己保持清醒判断世间的大是大非",
-            "是非常重要的",
-            "it is all important",
-            "cloud my judgement success or failure"
-          ]
+          "text_color": "#0000BF"
         },
         {
           "key": "backward",
           "label": "倒走（吃掉）",
           "desc": "吃掉“追逐者”（过去的自己）",
           "gsit": 2,
-          "text_color": "#7F7F00",
-          "texts": [
-            "曾经的美梦已经不在",
-            "它们已从我身边逝去，成为了过客",
-            "the only things on my dreams",
-            "have already passed me by"
-          ]
+          "text_color": "#7F7F00"
         }
       ]
     },
@@ -982,26 +1485,14 @@
           "label": "正走（躲避）",
           "desc": "躲避“追逐者”（过去的自己）",
           "gsit": 1,
-          "text_color": "#0000BF",
-          "texts": [
-            "然而回到原点的那一刻",
-            "是不可避免的",
-            "However the moment back to my self reflection",
-            "is avoidable"
-          ]
+          "text_color": "#0000BF"
         },
         {
           "key": "backward",
           "label": "倒走（吃掉）",
           "desc": "吃掉“追逐者”（过去的自己）",
           "gsit": 2,
-          "text_color": "#7F7F00",
-          "texts": [
-            "让自己保持清醒判断世间的大是大非",
-            "是唯一让我感到惋惜的事",
-            "why is it that regrets is",
-            "cloud my judgement success or failure"
-          ]
+          "text_color": "#7F7F00"
         }
       ]
     }

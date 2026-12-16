@@ -263,20 +263,6 @@ def build_model(parsed):
     rooms = []
     for r in parsed["rooms"]:
         lv = r["lv"]
-        phases = room_phases(lv)
-        ph_list = []
-        for ph in phases:
-            texts = (
-                parsed["forward_texts"][lv]
-                if ph["key"] == "forward"
-                else parsed["backward_texts"][lv]
-            )
-            ph_list.append(
-                {
-                    **ph,
-                    "texts": list(texts),
-                }
-            )
         rooms.append(
             {
                 "lv": lv,
@@ -288,10 +274,75 @@ def build_model(parsed):
                 "height": parsed["bdh"],
                 "grid": r["grid"],
                 "coords": r["coords"],
-                "phases": ph_list,
+                "phases": room_phases(lv),
             }
         )
     return rooms
+
+
+def story_item(parsed, source_room, source_phase, role, pair_room, display_window):
+    if source_phase == "forward":
+        texts = parsed["forward_texts"][source_room]
+        color = PHASES["forward"]["text_color"]
+        source_label = "正走"
+    else:
+        texts = parsed["backward_texts"][source_room]
+        color = PHASES["backward"]["text_color"]
+        source_label = "倒走"
+    return {
+        "pair_room": pair_room,
+        "role": role,
+        "source_room": source_room,
+        "source_phase": source_phase,
+        "source_label": source_label,
+        "color_hex": color,
+        "texts": list(texts),
+        "display_window": display_window,
+    }
+
+
+def build_story(parsed):
+    """剧情配对：进入房间 N 的正走剧情（来自房间 N-1） ↔ 通过房间 N 的倒走剧情（来自房间 N）。
+
+    F0..F8 分别是进入房间 1..9 的正走剧情；F9 是房间 9 正走转身前的转折剧情；
+    B9..B1 分别是倒走通过房间 9..1 的剧情。
+    """
+    pairs = []
+    for n in range(1, 10):
+        enter = story_item(
+            parsed,
+            n - 1,
+            "forward",
+            "正走进入剧情",
+            n,
+            f"在房间 {n - 1} 到达过关门 o 后、进入房间 {n} 前显示",
+        )
+        pass_ = story_item(
+            parsed,
+            n,
+            "backward",
+            "倒走通过剧情",
+            n,
+            f"在房间 {n} 倒走回到起点 i 后、进入房间 {n - 1} 前显示",
+        )
+        pairs.append({"pair_room": n, "enter": enter, "pass": pass_})
+    turn = story_item(
+        parsed,
+        9,
+        "forward",
+        "转折剧情",
+        None,
+        "在房间 9 正走到达过关门 o 后、转身进入倒走前显示（无配对）",
+    )
+    play_order = [pair["enter"] for pair in pairs] + [turn] + [
+        pair["pass"] for pair in reversed(pairs)
+    ]
+    return {
+        "pairing_rule": "配对 N（房间 N，N=1..9）：正走进入剧情 = 房间 N-1 的正走过关剧情；倒走通过剧情 = 房间 N 的倒走过关剧情。房间 9 正走过关后的剧情是单独的转折剧情。",
+        "pairs": pairs,
+        "turn": turn,
+        "play_order": play_order,
+    }
 
 
 # ---------- PNG ----------
@@ -440,23 +491,24 @@ def mode_badge(ph):
     return f'<span class="{cls}">{esc(ph["label"])}</span>'
 
 
-def story_block(room, ph):
+def story_block(item, anchor_id, title):
     lines = []
-    for i, text in enumerate(ph["texts"], start=1):
+    for i, text in enumerate(item["texts"], start=1):
         cls = "zh" if i <= 2 else "en"
         lines.append(f'<li class="{cls}">{esc(text)}</li>')
-    color = ph["text_color"]
+    color = item["color_hex"]
+    sub = f"来源：房间 {item['source_room']} · {item['source_label']}；{item['display_window']}"
     return (
-        f'<div class="story" id="story-{room["lv"]}-{"f" if ph["key"] == "forward" else "b"}" '
-        f'style="--story-color:{color}">'
-        f'<div class="story-head"><span class="story-title">{esc(ph["label"])}剧情</span>'
+        f'<div class="story" id="{anchor_id}" style="--story-color:{color}">'
+        f'<div class="story-head"><span class="story-title">{esc(title)}</span>'
         f'<span class="story-color"><span class="dot" style="background:{color}"></span>'
         f'{color}</span></div>'
+        f'<div class="story-sub">{esc(sub)}</div>'
         f'<ol class="story-lines">{"".join(lines)}</ol></div>'
     )
 
 
-def build_html(model, parsed):
+def build_html(model, story, parsed):
     # --- flow chain ---
     chain = []
     for r in model:
@@ -481,6 +533,29 @@ def build_html(model, parsed):
             f'<td><code>{esc(coords)}</code></td></tr>'
         )
 
+    # --- story content by room ---
+    story_by_room = {}
+    for pair in story["pairs"]:
+        n = pair["pair_room"]
+        story_by_room[n] = (
+            '<div class="story-pair">'
+            + story_block(
+                pair["enter"], f"story-{n}-enter", f"正走进入剧情 · 进入房间 {n}"
+            )
+            + story_block(
+                pair["pass"], f"story-{n}-pass", f"倒走通过剧情 · 通过房间 {n}"
+            )
+            + "</div>"
+        )
+    story_by_room[9] += story_block(
+        story["turn"], "story-9-turn", "转折剧情 · 房间 9 转身前（无配对）"
+    )
+    story_by_room[0] = (
+        '<div class="story-note">房间 0 是游戏起点，没有“进入”剧情。'
+        '离开房间 0（到达 o）时显示的正走剧情就是进入房间 1 的“正走进入剧情”，'
+        '已与“倒走通过房间 1”的剧情配对，见房间 1。</div>'
+    )
+
     # --- room cards ---
     room_cards = []
     for r in model:
@@ -489,7 +564,6 @@ def build_html(model, parsed):
         coords = []
         for k, v in sorted(r["coords"].items()):
             coords.append(f'<span class="coord"><b>{k}</b> ({v["x"]},{v["y"]})</span>')
-        story_blocks = "".join(story_block(r, p) for p in r["phases"])
         phases_desc = "；".join(f'{p["label"]}：{p["desc"]}' for p in r["phases"])
         grid_pre = "\n".join(r["grid"])
         room_cards.append(
@@ -518,26 +592,56 @@ def build_html(model, parsed):
               <div class="fact"><span class="k">过关点开门所需时间（stpm）</span><span class="v">{r["stpm"]} 移动帧 ≈ {fmt_seconds(r["stpm"])}</span></div>
               <div class="fact"><span class="k">格子</span><span class="v">{r["width"]}×{r["height"]}，每格 {BDSZ}px，窗口 {r["width"]*BDSZ}×{r["height"]*BDSZ}px</span></div>
             </div>
-            {story_blocks}
             <details class="char-grid">
               <summary>字符网格（可直接复制）</summary>
               <pre>{esc(grid_pre)}</pre>
             </details>
           </div>
         </div>
+        <div class="room-story">
+          {story_by_room[lv]}
+        </div>
       </article>"""
         )
 
     # --- story order links ---
     order_items = []
-    order = [("forward", lv) for lv in range(10)] + [("backward", lv) for lv in range(9, 0, -1)]
-    for phase, lv in order:
-        ph = next(p for p in model[lv]["phases"] if p["key"] == phase)
-        color = ph["text_color"]
-        anchor = f'story-{lv}-{"f" if phase == "forward" else "b"}'
+    pair_rows = []
+    for pair in story["pairs"]:
+        n = pair["pair_room"]
+        pair_rows.append(
+            f'<tr><td class="num">{n}</td>'
+            f'<td><a href="#story-{n}-enter">正走进入剧情</a><br>'
+            f'<span class="muted">进入房间 {n} 前显示；来自房间 {n-1} 的正走过关剧情</span></td>'
+            f'<td><a href="#story-{n}-pass">倒走通过剧情</a><br>'
+            f'<span class="muted">倒走通过房间 {n} 后显示；来自房间 {n} 的倒走过关剧情</span></td></tr>'
+        )
+    pair_rows.append(
+        '<tr><td class="num">—</td>'
+        '<td colspan="2"><a href="#story-9-turn">转折剧情</a>'
+        '<br><span class="muted">房间 9 正走过关后、转身进入倒走前显示；无配对</span></td></tr>'
+    )
+
+    for item in story["play_order"]:
+        color = item["color_hex"]
+        if item["role"] == "转折剧情":
+            anchor = "story-9-turn"
+            label = f'转折 · 房间 {item["source_room"]} 正走过关后（转身）'
+        elif item["role"] == "正走进入剧情":
+            anchor = f'story-{item["pair_room"]}-enter'
+            label = (
+                f'正走进入房间 {item["pair_room"]}'
+                f'（来自房间 {item["source_room"]} 正走）'
+            )
+        else:
+            anchor = f'story-{item["pair_room"]}-pass'
+            label = (
+                f'倒走通过房间 {item["pair_room"]}'
+                f'（来自房间 {item["source_room"]} 倒走）'
+            )
         order_items.append(
             f'<li><a href="#{anchor}"><span class="dot" style="background:{color}"></span>'
-            f'房间 {lv} · {esc(ph["label"])}</a>'
+            f'{esc(label)}</a>'
             f'<span class="order-color">{color}</span></li>'
         )
 
@@ -627,10 +731,15 @@ td.num { text-align:right; font-variant-numeric: tabular-nums; white-space:nowra
 .facts { display:grid; gap:7px; margin-bottom:12px; }
 .fact { display:grid; grid-template-columns: 190px minmax(0,1fr); gap:10px; font-size:14px; padding:6px 0; border-bottom:1px dashed #e8eaee; }
 .fact .k { color:var(--muted); }
+.room-story { padding: 0 18px 18px; border-top:1px solid var(--line); }
+.story-pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.story-pair .story { margin:0; }
 .story { border-left:4px solid var(--story-color); background:#fafafa; border-radius:0 10px 10px 0; padding:10px 14px; margin:12px 0; }
 .story-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px; font-size:13px; }
 .story-title { font-weight:700; color:var(--story-color); }
 .story-color { color:var(--muted); font-family:Consolas, monospace; }
+.story-sub { color:var(--muted); font-size:12px; margin-bottom:4px; }
+.story-note { background:#f7f8fa; border:1px dashed #cfd5de; border-radius:10px; padding:10px 12px; font-size:13px; color:#4b5260; margin:14px 0; }
 .story-lines { margin:4px 0 0; padding-left:26px; }
 .story-lines li { margin:2px 0; white-space:pre-wrap; }
 .story-lines li.zh { font-family: "SimHei", "黑体", "Microsoft YaHei", sans-serif; color:var(--story-color); font-size:16px; }
@@ -649,6 +758,7 @@ td.num { text-align:right; font-variant-numeric: tabular-nums; white-space:nowra
 footer { margin-top:42px; color:var(--muted); font-size:13px; text-align:center; }
 @media (max-width: 900px) {
   .room-body { grid-template-columns: 1fr; }
+  .story-pair { grid-template-columns: 1fr; }
   .order-list { columns: 1; }
   .fact { grid-template-columns: 1fr; gap:0; }
   .kv { grid-template-columns: 1fr; }
@@ -658,8 +768,8 @@ footer { margin-top:42px; color:var(--muted); font-size:13px; text-align:center;
     body = f"""
 <header class="hero">
   <h1>原点 · 可读游戏流程</h1>
-  <p>从原版游戏逆向得到的房间、配色、方向、追逐者间隔、过关点开门时间与剧情文字。</p>
-  <p class="meta">数据来源：<code>game/yuandian.dat</code>、<code>game/yuandian.pas</code>、<code>game/display.pp</code>；生成脚本：<code>tools/build_flow.py</code>。game/ 被 .gitignore 忽略，本报告、CSV 与图片位于仓库根目录及其 rooms/ 子目录。</p>
+  <p>从原版游戏逆向得到的房间、配色、方向、追逐者间隔、过关点开门时间与剧情文字（新版：剧情按“正走进入 ↔ 倒走通过”配对）。</p>
+  <p class="meta">数据来源：<code>game/yuandian.dat</code>、<code>game/yuandian.pas</code>、<code>game/display.pp</code>；生成脚本：<code>tools/build_flow.py</code>。game/ 被 .gitignore 忽略，本报告、CSV 与图片位于仓库根目录及其 rooms/ 子目录；上一版产物保存在 <code>初版/</code>。</p>
 </header>
 
 <section>
@@ -708,12 +818,22 @@ footer { margin-top:42px; color:var(--muted); font-size:13px; text-align:center;
 </section>
 
 <section>
-  <h2 class="sec">五、剧情文字与颜色</h2>
+  <h2 class="sec">五、剧情配对（正走进入 ↔ 倒走通过）</h2>
   <div class="note">
     每次过关后淡入并等待按键的过场文字共 4 行：第 1–2 行为黑体中文，第 3–4 行为 Consolas 英文，字号 <code>14×28</code>。<br>
-    正走 / 序章文字颜色：<span style="color:#0000BF;font-weight:700">#0000BF</span>（<code>$BF*c[1]</code>）；倒走文字颜色：<span style="color:#7F7F00;font-weight:700">#7F7F00</span>（<code>$7F*c[2]</code>）。下面按实际出现顺序链接到各房间故事块。
+    正走 / 序章文字颜色：<span style="color:#0000BF;font-weight:700">#0000BF</span>（<code>$BF*c[1]</code>）；倒走文字颜色：<span style="color:#7F7F00;font-weight:700">#7F7F00</span>（<code>$7F*c[2]</code>）。<br>
+    配对规则：<b>配对 N（房间 N，N=1..9）</b> = 「正走进入房间 N 时显示的剧情（来自房间 N-1 的正走过关）」+「倒走通过房间 N 时显示的剧情（来自房间 N 的倒走过关）」。<br>
+    房间 9 正走过关后是单独的<b>转折剧情</b>（房间 9 转身前），无配对。房间 0 是起点，本身没有进入剧情；它的正走过关剧情就是进入房间 1 的正走进入剧情。
   </div>
-  <div class="card" style="margin-top:12px">
+  <h3>配对总览</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>配对 / 房间</th><th>正走进入剧情</th><th>倒走通过剧情</th></tr></thead>
+      <tbody>{''.join(pair_rows)}</tbody>
+    </table>
+  </div>
+  <h3>按实际显示顺序</h3>
+  <div class="card">
     <ol class="order-list">{''.join(order_items)}</ol>
   </div>
 </section>
@@ -730,7 +850,8 @@ footer { margin-top:42px; color:var(--muted); font-size:13px; text-align:center;
       <dt>原始数据</dt><dd><code>game/yuandian.dat</code>（GBK 文本，{parsed["source_lines"]} 行）：首行房间号上限 {parsed["bdln"]}，第二行 {parsed["bdw"]} {parsed["bdh"]}；随后 40 行正走剧情、36 行倒走剧情；之后每个房间 1 行 stpm + 32 行 32 列地图。</dd>
       <dt>边界修正</dt><dd>数据中房间 0 的第 22 行第 31 列是 <code>.</code>，但 <code>initbd()</code> 会把最外圈强制设为墙，所以本报告/CSV/图片都按墙处理。</dd>
       <dt>网格字符</dt><dd><code>x</code> 墙、<code>.</code> 地板、<code>i</code> 起点、<code>o</code> 过关门、<code>e</code> 出口。</dd>
-      <dt>附带文件</dt><dd><code>rooms/room-00.png</code> … <code>room-09.png</code>（640×640 图片）、<code>rooms.csv</code>（每格一行）、<code>rooms_summary.csv</code>（房间摘要）、<code>story.csv</code>（剧情与颜色）、<code>flow.json</code>（全部数据的 JSON）、<code>FLOW.md</code>（文字版）。</dd>
+      <dt>剧情配对</dt><dd><code>story.csv</code> 同时给出 <code>play_order</code>（实际显示顺序）、<code>pair_room</code>（配对房间）、<code>role</code>（正走进入剧情 / 倒走通过剧情 / 转折剧情）与 <code>source_room</code>（原始数据所属房间）。</dd>
+      <dt>附带文件</dt><dd><code>rooms/room-00.png</code> … <code>room-09.png</code>（640×640 图片）、<code>rooms.csv</code>（每格一行）、<code>rooms_summary.csv</code>（房间摘要）、<code>story.csv</code>（剧情、配对与颜色）、<code>flow.json</code>（全部数据的 JSON）、<code>FLOW.md</code>（文字版）。上一版产物在 <code>初版/</code>。</dd>
       <dt>重新生成</dt><dd>在仓库根目录执行 <code>python tools/build_flow.py</code>（需要本地存在被忽略的 <code>game/yuandian.dat</code>）。</dd>
     </dl>
   </div>
@@ -747,12 +868,12 @@ footer { margin-top:42px; color:var(--muted); font-size:13px; text-align:center;
     )
 
 
-def build_markdown(model):
+def build_markdown(model, story):
     lines = []
     a = lines.append
     a("# 原点 · 可读游戏流程（文字版）")
     a("")
-    a("> 数据来源：`game/yuandian.dat`、`game/yuandian.pas`、`game/display.pp`。完整可视化报告见 [flow.html](flow.html)；图片在 `rooms/`，数据表见 `rooms.csv`、`story.csv`、`flow.json`。")
+    a("> 数据来源：`game/yuandian.dat`、`game/yuandian.pas`、`game/display.pp`。完整可视化报告见 [flow.html](flow.html)；图片在 `rooms/`，数据表见 `rooms.csv`、`story.csv`、`flow.json`。新版剧情按“正走进入 ↔ 倒走通过”配对；上一版产物保存在 `初版/`。")
     a("")
     a("## 流程总览")
     a("")
@@ -791,6 +912,46 @@ def build_markdown(model):
             f"{r['spawn_interval']} ({fmt_seconds(r['spawn_interval'])}) | {c('i')} | {c('o')} | {c('e')} |"
         )
     a("")
+    a("## 剧情配对（正走进入 ↔ 倒走通过）")
+    a("")
+    a("配对规则：**配对 N（房间 N，N=1..9）** = 「正走进入房间 N 时显示的剧情（来自房间 N-1 的正走过关）」+「倒走通过房间 N 时显示的剧情（来自房间 N 的倒走过关）」。房间 9 正走过关后的剧情是单独的转折剧情；房间 0 是起点，没有进入剧情，它的正走过关剧情就是进入房间 1 的进入剧情。")
+    a("")
+    a("| 配对 / 房间 | 正走进入剧情 | 倒走通过剧情 |")
+    a("|---|---|---|")
+    for pair in story["pairs"]:
+        n = pair["pair_room"]
+        e = pair["enter"]
+        p = pair["pass"]
+        a(
+            f"| {n} | {e['role']}（来自房间 {e['source_room']} 正走） | "
+            f"{p['role']}（来自房间 {p['source_room']} 倒走） |"
+        )
+    t = story["turn"]
+    a(f"| — | {t['role']}（来自房间 {t['source_room']} 正走，转身前） | — |")
+    a("")
+    a("按实际显示顺序：")
+    a("")
+    for idx, item in enumerate(story["play_order"], start=1):
+        if item["role"] == "转折剧情":
+            label = f"转折剧情（房间 {item['source_room']} 正走过关后、转身前）"
+        elif item["role"] == "正走进入剧情":
+            label = (
+                f"正走进入房间 {item['pair_room']}"
+                f"（来自房间 {item['source_room']} 正走）"
+            )
+        else:
+            label = (
+                f"倒走通过房间 {item['pair_room']}"
+                f"（来自房间 {item['source_room']} 倒走）"
+            )
+        a(f"{idx}. {label}（颜色 `{item['color_hex']}`）")
+    a("")
+    pairs_by_room = {pair["pair_room"]: pair for pair in story["pairs"]}
+
+    def add_texts(item):
+        for i, text in enumerate(item["texts"], start=1):
+            a(f"{i}. {text}")
+
     for r in model:
         a(f"## 房间 {r['lv']}")
         a("")
@@ -806,11 +967,26 @@ def build_markdown(model):
         a(f"- 过关点开门所需时间（stpm）：{r['stpm']} 移动帧 ≈ {fmt_seconds(r['stpm'])}")
         a(f"- 坐标：{', '.join(f'{k}({v['x']},{v['y']})' for k, v in sorted(r['coords'].items()))}")
         a("")
-        for ph in r["phases"]:
-            a(f"### {ph['label']}剧情（颜色 `{ph['text_color']}`）")
+        if r["lv"] == 0:
+            a("**剧情**：房间 0 是游戏起点，没有“进入”剧情。离开房间 0（到达 o）时显示的正走剧情就是进入房间 1 的进入剧情，已在房间 1 配对展示。")
             a("")
-            for i, text in enumerate(ph["texts"], start=1):
-                a(f"{i}. {text}")
+        else:
+            pair = pairs_by_room[r["lv"]]
+            e = pair["enter"]
+            p = pair["pass"]
+            a(f"### 正走进入剧情（进入房间 {r['lv']}；来源：房间 {e['source_room']} 正走；颜色 `{e['color_hex']}`）")
+            a("")
+            add_texts(e)
+            a("")
+            a(f"### 倒走通过剧情（通过房间 {r['lv']}；来源：房间 {p['source_room']} 倒走；颜色 `{p['color_hex']}`）")
+            a("")
+            add_texts(p)
+            a("")
+        if r["lv"] == 9:
+            t = story["turn"]
+            a(f"### 转折剧情（房间 9 正走过关后、转身前；无配对；颜色 `{t['color_hex']}`）")
+            a("")
+            add_texts(t)
             a("")
     return "\n".join(lines) + "\n"
 
@@ -821,9 +997,11 @@ def main():
         return 1
     parsed = parse_dat(DAT)
     model = build_model(parsed)
+    story = build_story(parsed)
 
     # JSON
     out_json = {
+        "version": "剧情配对版（正走进入 ↔ 倒走通过）；上一版在 初版/",
         "source": {
             "dat": "game/yuandian.dat",
             "encoding": "GBK",
@@ -850,6 +1028,7 @@ def main():
             "loop": "back to room 0 forward",
             "escape": "room 0 marker e closes the window in gsit=0",
         },
+        "story": story,
         "rooms": model,
     }
     (ROOT / "flow.json").write_text(
@@ -909,17 +1088,37 @@ def main():
     # story.csv
     with (ROOT / "story.csv").open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["order", "room", "phase", "line", "text", "color_hex", "font"])
-        order = [(0, "forward")] + [(lv, "forward") for lv in range(1, 10)]
-        order += [(lv, "backward") for lv in range(9, 0, -1)]
-        order_no = 0
-        for lv, phase in order:
-            r = model[lv]
-            ph = next(p for p in r["phases"] if p["key"] == phase)
-            order_no += 1
-            for i, text in enumerate(ph["texts"], start=1):
+        w.writerow(
+            [
+                "play_order",
+                "pair_room",
+                "role",
+                "source_room",
+                "source_phase",
+                "line",
+                "text",
+                "color_hex",
+                "font",
+                "display_window",
+            ]
+        )
+        for order_no, item in enumerate(story["play_order"], start=1):
+            for i, text in enumerate(item["texts"], start=1):
                 font = "黑体 14×28" if i <= 2 else "Consolas 14×28"
-                w.writerow([order_no, lv, ph["label"], i, text, ph["text_color"], font])
+                w.writerow(
+                    [
+                        order_no,
+                        item["pair_room"] if item["pair_room"] is not None else "",
+                        item["role"],
+                        item["source_room"],
+                        item["source_phase"],
+                        i,
+                        text,
+                        item["color_hex"],
+                        font,
+                        item["display_window"],
+                    ]
+                )
 
     # PNGs
     rooms_dir = ROOT / "rooms"
@@ -928,8 +1127,8 @@ def main():
         make_room_png(r, rooms_dir / f"room-{r['lv']:02d}.png")
 
     # HTML + Markdown
-    (ROOT / "flow.html").write_text(build_html(model, parsed), encoding="utf-8")
-    (ROOT / "FLOW.md").write_text(build_markdown(model), encoding="utf-8")
+    (ROOT / "flow.html").write_text(build_html(model, story, parsed), encoding="utf-8")
+    (ROOT / "FLOW.md").write_text(build_markdown(model, story), encoding="utf-8")
 
     print("OK")
     print(f"rooms: {len(model)}")

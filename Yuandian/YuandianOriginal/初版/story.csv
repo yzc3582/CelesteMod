@@ -1,0 +1,77 @@
+order,room,phase,line,text,color_hex,font
+1,0,正走（序章）,1,如果说,#0000BF,黑体 14×28
+1,0,正走（序章）,2,人始终无法摆脱自己的过去,#0000BF,黑体 14×28
+1,0,正走（序章）,3,when people say,#0000BF,Consolas 14×28
+1,0,正走（序章）,4,you can't escape your past,#0000BF,Consolas 14×28
+2,1,正走（躲避）,1,不断向前奔跑,#0000BF,黑体 14×28
+2,1,正走（躲避）,2,眼前的目标，我已然看到了,#0000BF,黑体 14×28
+2,1,正走（躲避）,3,keeps running forward,#0000BF,Consolas 14×28
+2,1,正走（躲避）,4,i see the goal before me,#0000BF,Consolas 14×28
+3,2,正走（躲避）,1,回头向后看,#0000BF,黑体 14×28
+3,2,正走（躲避）,2,会让自己因过去的自己而伤感,#0000BF,黑体 14×28
+3,2,正走（躲避）,3,turning back now,#0000BF,Consolas 14×28
+3,2,正走（躲避）,4,will not solve anything,#0000BF,Consolas 14×28
+4,3,正走（躲避）,1,在无尽的轮回中前行,#0000BF,黑体 14×28
+4,3,正走（躲避）,2,我避免自己再次犯下曾经的过错,#0000BF,黑体 14×28
+4,3,正走（躲避）,3,leading me away from myself in circle,#0000BF,Consolas 14×28
+4,3,正走（躲避）,4,avoiding mistakes,#0000BF,Consolas 14×28
+5,4,正走（躲避）,1,我记得过去的一切,#0000BF,黑体 14×28
+5,4,正走（躲避）,2,我知道时间，时间是可怕的敌人,#0000BF,黑体 14×28
+5,4,正走（躲避）,3,time is the enemy,#0000BF,Consolas 14×28
+5,4,正走（躲避）,4,i remember all too well,#0000BF,Consolas 14×28
+6,5,正走（躲避）,1,命运决定了我是谁,#0000BF,黑体 14×28
+6,5,正走（躲避）,2,它们是我不可分离的一部分,#0000BF,黑体 14×28
+6,5,正走（躲避）,3,i know now that,#0000BF,Consolas 14×28
+6,5,正走（躲避）,4,fortune are part of who i am,#0000BF,Consolas 14×28
+7,6,正走（躲避）,1,那些时间构成的碎片,#0000BF,黑体 14×28
+7,6,正走（躲避）,2,它们已从我身边逝去，成为了过客,#0000BF,黑体 14×28
+7,6,正走（躲避）,3,these fractions of my past,#0000BF,Consolas 14×28
+7,6,正走（躲避）,4,have already passed me by,#0000BF,Consolas 14×28
+8,7,正走（躲避）,1,曾经的美梦已经不在,#0000BF,黑体 14×28
+8,7,正走（躲避）,2,是唯一让我感到惋惜的事,#0000BF,黑体 14×28
+8,7,正走（躲避）,3,why is it that regrets,#0000BF,Consolas 14×28
+8,7,正走（躲避）,4,is the only things on my dreams,#0000BF,Consolas 14×28
+9,8,正走（躲避）,1,让自己保持清醒判断世间的大是大非,#0000BF,黑体 14×28
+9,8,正走（躲避）,2,是非常重要的,#0000BF,黑体 14×28
+9,8,正走（躲避）,3,it is all important,#0000BF,Consolas 14×28
+9,8,正走（躲避）,4,cloud my judgement success or failure,#0000BF,Consolas 14×28
+10,9,正走（躲避）,1,然而回到原点的那一刻,#0000BF,黑体 14×28
+10,9,正走（躲避）,2,是不可避免的,#0000BF,黑体 14×28
+10,9,正走（躲避）,3,However the moment back to my self reflection,#0000BF,Consolas 14×28
+10,9,正走（躲避）,4,is avoidable,#0000BF,Consolas 14×28
+11,9,倒走（吃掉）,1,让自己保持清醒判断世间的大是大非,#7F7F00,黑体 14×28
+11,9,倒走（吃掉）,2,是唯一让我感到惋惜的事,#7F7F00,黑体 14×28
+11,9,倒走（吃掉）,3,why is it that regrets is,#7F7F00,Consolas 14×28
+11,9,倒走（吃掉）,4,cloud my judgement success or failure,#7F7F00,Consolas 14×28
+12,8,倒走（吃掉）,1,曾经的美梦已经不在,#7F7F00,黑体 14×28
+12,8,倒走（吃掉）,2,它们已从我身边逝去，成为了过客,#7F7F00,黑体 14×28
+12,8,倒走（吃掉）,3,the only things on my dreams,#7F7F00,Consolas 14×28
+12,8,倒走（吃掉）,4,have already passed me by,#7F7F00,Consolas 14×28
+13,7,倒走（吃掉）,1,那些时间构成的碎片,#7F7F00,黑体 14×28
+13,7,倒走（吃掉）,2,它们是我不可分离的一部分,#7F7F00,黑体 14×28
+13,7,倒走（吃掉）,3,these fractions of my past,#7F7F00,Consolas 14×28
+13,7,倒走（吃掉）,4,are part of who i am,#7F7F00,Consolas 14×28
+14,6,倒走（吃掉）,1,命运决定了我是谁,#7F7F00,黑体 14×28
+14,6,倒走（吃掉）,2,因为我知道时间，时间是可怕的敌人,#7F7F00,黑体 14×28
+14,6,倒走（吃掉）,3,i know now that fortune,#7F7F00,Consolas 14×28
+14,6,倒走（吃掉）,4,time is the enemy,#7F7F00,Consolas 14×28
+15,5,倒走（吃掉）,1,我记得过去的一切,#7F7F00,黑体 14×28
+15,5,倒走（吃掉）,2,我避免自己再次犯下曾经的过错,#7F7F00,黑体 14×28
+15,5,倒走（吃掉）,3,avoiding mistakes,#7F7F00,Consolas 14×28
+15,5,倒走（吃掉）,4,i remember all too well,#7F7F00,Consolas 14×28
+16,4,倒走（吃掉）,1,在无尽的轮回中前行,#7F7F00,黑体 14×28
+16,4,倒走（吃掉）,2,会让自己因过去的自己而伤感,#7F7F00,黑体 14×28
+16,4,倒走（吃掉）,3,leading me away from myself in circle,#7F7F00,Consolas 14×28
+16,4,倒走（吃掉）,4,will not solve anything,#7F7F00,Consolas 14×28
+17,3,倒走（吃掉）,1,回头向后看,#7F7F00,黑体 14×28
+17,3,倒走（吃掉）,2,眼前的目标，我已然看到了,#7F7F00,黑体 14×28
+17,3,倒走（吃掉）,3,"turning back now,",#7F7F00,Consolas 14×28
+17,3,倒走（吃掉）,4,i see the goal before me,#7F7F00,Consolas 14×28
+18,2,倒走（吃掉）,1,继续,#7F7F00,黑体 14×28
+18,2,倒走（吃掉）,2,不断向前奔跑,#7F7F00,黑体 14×28
+18,2,倒走（吃掉）,3,and,#7F7F00,Consolas 14×28
+18,2,倒走（吃掉）,4,keeps running forward,#7F7F00,Consolas 14×28
+19,1,倒走（吃掉）,1,人们说始终无法摆脱自己的过去,#7F7F00,黑体 14×28
+19,1,倒走（吃掉）,2,那，只是无稽之谈,#7F7F00,黑体 14×28
+19,1,倒走（吃掉）,3,when someone says you cannot escape your past,#7F7F00,Consolas 14×28
+19,1,倒走（吃掉）,4,I beg to differ,#7F7F00,Consolas 14×28
