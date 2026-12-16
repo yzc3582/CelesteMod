@@ -1,6 +1,10 @@
 # SuperHotStop
 
-本 Mod 由 `Celeste Coder` QQ 群 AI 机器人“橘宝”生成。
+本 Mod 由 [`Celeste Coder` QQ 群](https://qm.qq.com/q/2fShIzSjdi) AI 机器人“橘宝”生成。
+
+本人已获取该机器人的授权，可以手写复刻 Trigger 版 Helper。
+
+完整聊天记录见 [`./HISTORY.txt`](./HISTORY.txt)
 
 以下为机器人的原话：
 
