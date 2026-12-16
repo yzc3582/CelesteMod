@@ -15,3 +15,5 @@
 - 剧情文字和颜色
 
 无需研究游戏机制，这些我清楚
+
+原游戏放在 `./game` 下，[下载链接](https://www.axpokl.com/cx/yuandian.zip/)
