@@ -82,3 +82,33 @@ yzc3582: 12-16 17:46:31
 
 yzc3582: 12-16 17:47:30
 @橘宝 另外，给我个去掉“挂在墙上也停”的版本0.9.0，以让我更干净地参考（）
+
+yzc3582: 12-16 17:46:31
+@橘宝 不会鬼畜了，不过会落回StNormal，而非维持StClimb。
+希望加个选项，来调节停止时维持哪个模式（StNormal还是StClimb，默认StNormal以向后兼容）
+
+yzc3582: 12-16 17:47:30
+@橘宝 另外，给我个去掉“挂在墙上也停”的版本0.9.0，以让我更干净地参考（）
+
+橘宝: 12-16 18:00:48
+[文件]
+
+橘宝: 12-16 18:00:53
+[文件]
+
+橘宝: 12-16 18:01:11
+@yzc3582 两个都发在上面了：
+① SuperHotStop v1.0.2（完整版，带新选项）
+新增设置 State held while frozen / 冻结时维持的状态，两个值：Normal（原版）（默认，向后兼容）/ Climb（挂着墙）。
+选 Climb：冻结期间每帧检查，只要还按着抓、面前有墙，而状态被原版落成了 Normal，就把它设回 StClimb（走 StateMachine.State setter → ClimbBegin：Speed.X=0、Speed.Y*=0.2、贴墙校正；dt=0 下 ClimbUpdate 不扣耐力、不重置计时器）。
+顺带修了：StopWhileClimbing=false 之前会被「按着抓+贴墙」的兜底判成 anchored（关了照样在墙上停），现在真的不停。
+设置项都在 Mod Options → SuperHotStop 里，默认 Normal，老的存档配置不用动。
+② SuperHotStop 0.9.0（精简参考版，只在地面停）
+删掉了 StopWhileClimbing、FrozenState 和所有 Climb/挂墙判据；冻结期间只看：有方向/跳/冲刺输入 / 速度 > max(阈值,0.5) / 不在 onGround → 解冻。
+只剩 4 个设置：Enabled / StopDelayMs(100) / RampMs(50) / SpeedThreshold(8)。单文件约 200 行。
+和 1.0.2 同 mod 名，不能同时装，二选一。
+实测（1A 首房，配置=三数值 0+两开关开）：
+1.0.2 FrozenState=Climb：地面贴墙+抓、半空贴墙+抓都 pst=1、mult=0.000 稳定；冻结中人为把内部 state 置 0 且耐力设 10（NormalUpdate 抓不回墙的场景）→ Normal 停 pst=0、Climb 下一帧切回 pst=1 并保持，选项确实生效；冻结期间每帧 0/1 硬切 → eff 一直 0.000 不抖；跑进坑死→重生不冻→站定再冻照旧。
+0.9.0：地面站住 eff=0.000 → 按右下一帧 1.000 → 松开刹停后再 0.000；半空抓墙 eff 保持 1.000（不停）。
+没复现到：#5928 说的「落回 StNormal」我这边 1A 里 NormalUpdate 会立刻重抓回 Climb，所以没法直接看到；Climb 模式是用「强行置 0」模拟验证的。如果 1.0.2 选 Climb 还是掉回 Normal，告诉我是哪种墙（普通块/DreamBlock/机关块）和抓法，我再看。
+（v1.0.2 包里带 Source/ 和 README，zip 里 SuperHotStop/ 解压到 Mods/ 即可；0.9.0 同理）
