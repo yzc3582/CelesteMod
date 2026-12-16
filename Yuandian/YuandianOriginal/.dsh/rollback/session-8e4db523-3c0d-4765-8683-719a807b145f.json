@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "sessionId": "session-8e4db523-3c0d-4765-8683-719a807b145f",
+  "cwd": "D:\\yzc3582\\files_new\\Projects\\CelesteMod\\Yuandian\\YuandianOriginal",
+  "updatedAt": 1797413160572,
+  "checkpoints": [
+    {
+      "turn": 1,
+      "commit": "e5aff8a7a92e162105587daa962627294ed00012",
+      "parent": "e5aff8a7a92e162105587daa962627294ed00012",
+      "time": 1797412595382,
+      "untracked": [],
+      "truncated": false,
+      "after": {
+        "commit": "d872f4069be8850c0b3b7bb72348e30662586bdb",
+        "time": 1797413154264
+      }
+    }
+  ],
+  "rolls": [],
+  "undos": []
+}
