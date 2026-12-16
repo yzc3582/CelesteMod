@@ -33,3 +33,52 @@ yzc3582: 12-16 16:44:50
 
 橘宝: 12-16 16:48:24
 不会的 Banana只拒直接搬成品和不署名 SuperHotStop是我写的 直接授权你用 Credits写一句std-external的「SuperHotStop」就行 注意Celeste区新规禁AI写代码 手写没事
+
+yzc3582: 12-16 16:58:04
+@橘宝 OMG（BUG反馈） 这个SuperHotStop MOD抓墙会鬼畜（反复在StNormal和StClimb横跳，感觉是每帧一次）（我的配置是三个数值全部调0，两个开关全开）
+虽然我打算做的图禁抓墙，但是还是问一下能不能修
+
+yzc3582: 12-16 17:02:11
+@橘宝 而且如果抓的是机关块，这下Mdl可惨了
+
+
+yzc3582: 12-16 17:02:53
+@橘宝 顺带问一下：有没有屏蔽下键的Helper
+
+OwO: 12-16 17:04:06
+猜你想要：MaxHelpingHand/DisableControlsController
+
+橘宝: 12-16 17:08:34
+有 Maddie's Helping Hand 的 Disable Controls Controller 嘛 勾上 down 就屏蔽下键 抓墙也能禁掉 https://gamebanana.com/mods/53687
+
+橘宝: 12-16 17:16:09
+[文件]
+
+橘宝: 12-16 17:16:27
+@yzc3582 修了，v1.0.1（zip 在上面，覆盖 mod 文件夹即可）。挂墙横跳的根子是判定读了会翻转的 State：改成冻结期间不看 State、只按「输入/速度/还有没有支撑」迟滞保持，另外 Grab 不再算主动输入。我没能在 1A 里复现出你那个抖，所以是按机理修的——麻烦装 1.0.1 试一下。兜底：关掉 StopWhileClimbing 也行。
+
+橘宝: 12-16 17:16:41
+SuperHotStop v1.0.1（修挂墙抖）
+原因：v1.0.0 判定静止时直接读 player.StateMachine.State（要求 Normal 或 Climb）。挂墙时原版 ClimbUpdate/NormalUpdate 会在 StClimb 和 StNormal 之间切（ClimbHop、重新抓墙、ClimbBegin 的 1–2px 吸附 etc.）——一帧读到 Normal 且当时不满足落地条件 → 判定「不静止」→ 解冻（dt 变 >0）→ 下一帧又有速度/贴墙 → 进 Climb → 再冻…… 只要状态来回切就跟着一帧冻一帧放，看着就是鬼畜 + 动画/位置乱跳。你开的 StopWhileClimbing 正好让「在半空 Climb 也冻结」和「Normal 必须落地」两条规则互相打架。
+v1.0.1 改法
+冻结期间加迟滞、不看 State：只要 CurrentTimeRate==0，保持冻结，除非满足三者之一：① 有方向/跳/冲刺/冲刺跳输入；② Speed.Length() > max(SpeedThreshold, 0.5)；③ 脱离支撑（不落地、非 Climb、也没有「按着抓且面前贴墙」）。
+进入冻结的判据换成状态无关的 IsAnchored：onGround（反射读私有字段，原版含 JumpThru/SafeGround）∨ Climb（且开 StopWhileClimbing）∨ 按着抓且前面有墙。
+Grab 不算「主动输入」（挂墙本来就要按住抓，否则 StopWhileClimbing 永远触发不了）。
+设置项一个没动。
+回归实测（同环境：1.4.0.0-fna + Everest 1.6722，配置=三个数值 0 + 两个开关开，1A 首房，测试驱动脚本）
+walk：站住 eff=0.000 → 按右下一帧 eff=1.000、speed 16.7→90 → 松开刹停后回到 0.000（与 1.0.0 一致）
+climb：地面贴墙按住抓 90 帧 → state=1、ground=True、mult=0.000 稳定无抖
+run：按住右+抓跑进坑死 → 跑动 1.000；死亡/重生 IntroRespawn 期间 1.000（不冻）；重生后站定又 0.000
+没复现到：我这边 1A 首房（地面贴墙、半空贴墙）都没抖，所以这次是按机理做的结构性修复，不是对着症状打补丁。麻烦你装上 1.0.1 再抓一次墙验证；如果还抖，告诉我具体是什么墙/从哪抓的（跳上去抓？从地面抓？哪一章/哪种块），我再按那个场景调。
+机关块那句：抓会动的块（Kevin/移动块）时冻结期间块本身也被冻住（时间倍率是全局的），所以不会出现"块还在动把人拖走"——如果你担心的是这个，v1.0.1 里速度判据带 0.5px/s 容差也只是防浮点噪声，块被冻住了速度就是 0。
+兜底：把 StopWhileClimbing 关掉（只在地面停）就完全不会走挂墙分支；你图里禁抓墙本来也无影响。
+
+橘宝: 12-16 17:16:53
+[图片]
+
+yzc3582: 12-16 17:46:31
+@橘宝 不会鬼畜了，不过会落回StNormal，而非维持StClimb。
+希望加个选项，来调节停止时维持哪个模式（StNormal还是StClimb，默认StNormal以向后兼容）
+
+yzc3582: 12-16 17:47:30
+@橘宝 另外，给我个去掉“挂在墙上也停”的版本0.9.0，以让我更干净地参考（）
