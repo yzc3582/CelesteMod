@@ -1,5 +1,5 @@
 - Name: YuandianAxpokl
-  Version: 0.1.0
+  Version: 0.1.3
   Dependencies:
     - Name: ChineseFontPack
       Version: 1.4.2
