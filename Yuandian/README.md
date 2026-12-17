@@ -5,7 +5,8 @@ for more similar taste of original game (also worse gameplay)
 
 ---
 
-（目前处于规划阶段）
+（目前处于只有1/67成品的阶段，除了 YuandianAxpokl 都没有实质性内容）
+（别骂）
 
 复刻/致敬[ax_pokl 创作的同名游戏](https://www.axpokl.com/cx/yuandian.zip)的地图及 Helper。
 
