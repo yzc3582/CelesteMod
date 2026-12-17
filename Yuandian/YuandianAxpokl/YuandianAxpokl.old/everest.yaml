@@ -1,0 +1,5 @@
+- Name: YuandianAxpokl
+  Version: 1.0.0
+  Dependencies:
+    - Name: EverestCore
+      Version: 1.5935.0

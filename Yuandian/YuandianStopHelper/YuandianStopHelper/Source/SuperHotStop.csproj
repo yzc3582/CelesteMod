@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    SuperHotStop —— Celeste(Everest) 参考 mod：Madeline 站住时游戏时间停住，一动就恢复。
+
+    编译目标 net8.0，与 Everest 1.6xxx（Celeste 跑在 .NET 8 上）一致。
+    参考程序集来自一个装好 Everest 的 Celeste 目录里的 Celeste.dll / MMHOOK_Celeste.dll / MonoMod.*.dll / FNA.dll：
+      dotnet build src/SuperHotStop/SuperHotStop.csproj -c Release -p:CelesteRoot="/path/to/Celeste.app/Contents/Resources"
+    （Windows 上是 .../steamapps/common/Celeste）
+    不传 CelesteRoot 时用下面的默认值（本机 moddev 安装）。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Library</OutputType>
+    <AssemblyName>SuperHotStop</AssemblyName>
+    <RootNamespace>Celeste.Mod.SuperHotStop</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Version>0.9.4</Version>
+    <AssemblyVersion>0.9.4.0</AssemblyVersion>
+    <FileVersion>0.9.4.0</FileVersion>
+    <DebugType>none</DebugType>
+    <Deterministic>true</Deterministic>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <CelesteRoot Condition="'$(CelesteRoot)' == ''">/Users/microblock/orange/work285/game-moddev/Celeste.app/Contents/Resources</CelesteRoot>
+    <DefaultItemExcludes>$(DefaultItemExcludes);bin/**;obj/**</DefaultItemExcludes>
+    <NoWarn>$(NoWarn);CS0618;CS0436</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Celeste"><HintPath>$(CelesteRoot)/Celeste.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="MMHOOK_Celeste"><HintPath>$(CelesteRoot)/MMHOOK_Celeste.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="FNA"><HintPath>$(CelesteRoot)/FNA.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Mono.Cecil"><HintPath>$(CelesteRoot)/Mono.Cecil.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="MonoMod.Utils"><HintPath>$(CelesteRoot)/MonoMod.Utils.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="MonoMod.RuntimeDetour"><HintPath>$(CelesteRoot)/MonoMod.RuntimeDetour.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+</Project>

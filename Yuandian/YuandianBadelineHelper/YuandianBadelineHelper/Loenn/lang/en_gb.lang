@@ -1,0 +1,7 @@
+# Sample Entity
+entities.YuandianBadelineHelper/SampleEntity.placements.name.normal=Sample Entity
+entities.YuandianBadelineHelper/SampleEntity.attributes.description.sampleProperty=A sample property for your entity.
+
+# Sample Trigger
+triggers.YuandianBadelineHelper/SampleTrigger.placements.name.normal=Sample Trigger
+triggers.YuandianBadelineHelper/SampleTrigger.attributes.description.sampleProperty=A sample property for your trigger.
