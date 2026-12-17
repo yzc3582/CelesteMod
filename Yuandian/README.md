@@ -1,4 +1,9 @@
-# 原点
+# 原点/Yuandian
+
+Maybe you can use `./AI/SuperhotStop/SuperHotStop-0.9.4/SuperHotStop` folder (an AI-made mod)
+for more similar taste of original game (also worse gameplay)
+
+---
 
 （目前处于规划阶段）
 
