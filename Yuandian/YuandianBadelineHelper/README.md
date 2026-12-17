@@ -1,9 +1,4 @@
-# MoreBadelineHelper
-
-> 暂时胎死腹中。
-> 原因是我突然发现我想要的效果其实相当于《Super Hot》，所以跑路了。
-
-然而发现只有原来的第一条（Mdl动，Bdl才动）是《Super Hot》的效果……
+# YuandianBadelineHelper
 
 本 Helper 添加了可调节的的 Badeline Chaser，
 以供还原《原点》的机制。
@@ -21,6 +16,4 @@
   </details>
 </div>
 
-~~计划添加更多内容并改名~~已改名
-
-> not started
+> 计划外包，毕竟这个 mod 感觉有点中大，我没自己写过 Helper
