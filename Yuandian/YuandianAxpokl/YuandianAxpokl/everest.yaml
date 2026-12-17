@@ -1,10 +1,14 @@
 - Name: YuandianAxpokl
   Version: 1.0.0
   Dependencies:
+    - Name: ChineseFontPack
+      Version: 1.4.2
     - Name: Everest
       Version: 1.5577.0
     - Name: ExtendedVariantMode
       Version: 0.51.3
+    - Name: FrostHelper
+      Version: 1.81.2
     - Name: VivHelper
       Version: 1.14.10
     - Name: XaphanHelper
