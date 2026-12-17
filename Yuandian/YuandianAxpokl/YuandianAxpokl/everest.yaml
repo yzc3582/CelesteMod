@@ -5,5 +5,7 @@
       Version: 1.5577.0
     - Name: ExtendedVariantMode
       Version: 0.51.3
+    - Name: VivHelper
+      Version: 1.14.10
     - Name: XaphanHelper
       Version: 1.0.79
