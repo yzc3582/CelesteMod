@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SuperHotStop")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("0.9.4.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("0.9.4+a04be5c7f6d99e13f95c3b4abcc842b6e428e913")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("0.9.4+320949ed7f2a9c65f93f764d62ca7e280edfc002")]
 [assembly: System.Reflection.AssemblyProductAttribute("SuperHotStop")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SuperHotStop")]
 [assembly: System.Reflection.AssemblyVersionAttribute("0.9.4.0")]
