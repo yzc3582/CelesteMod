@@ -1,5 +1,5 @@
 yzc3582_YuandianAxpokl_axpoklYdOsb= Yuandian(Origin)
 yzc3582_YuandianAxpokl= Yuandian(Origin)|Original work by ax_pokl
-yzc3582_YuandianAxpokl_axpoklYdOsb_postcard= Because EVM vs teleport,{n}you need to {#ff1144}retry{#} to spawn Badeline.{n}{big}X_X{/big}
+yzc3582_YuandianAxpokl_axpoklYdOsb_postcard= Because EVM vs teleport,{n}you need to {#ff1144}retry{#} in each room{n}to spawn Badeline with correct setting.{n}{big}X_X{/big}
 poem_yzc3582_YuandianAxpokl_axpoklYdOsb_A= fin.
 poem_yzc3582_YuandianAxpokl_axpoklYdOsb_B= fin.
