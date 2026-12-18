@@ -10,6 +10,7 @@
   rooms_summary.csv      房间摘要（方向、时间、i/o/e 坐标）
   story.csv              剧情文字与颜色
   rooms/room-XX.png      每个房间的 640×640 格子图（20px/格）
+  rooms/room-XX.txt      每个房间的 ASCII 点阵地图（32×32 行）
   FLOW.md                文字版摘要
 """
 from __future__ import annotations
@@ -584,6 +585,7 @@ def build_html(model, story, parsed):
             </div>
             <div class="coord-line">{''.join(coords)}</div>
             <div class="png-link">图片版：<a href="rooms/room-{lv:02d}.png">rooms/room-{lv:02d}.png</a></div>
+            <div class="png-link">ASCII 点阵地图：<a href="rooms/room-{lv:02d}.txt">rooms/room-{lv:02d}.txt</a></div>
           </div>
           <div class="info-col">
             <div class="facts">
@@ -851,7 +853,7 @@ footer { margin-top:42px; color:var(--muted); font-size:13px; text-align:center;
       <dt>边界修正</dt><dd>数据中房间 0 的第 22 行第 31 列是 <code>.</code>，但 <code>initbd()</code> 会把最外圈强制设为墙，所以本报告/CSV/图片都按墙处理。</dd>
       <dt>网格字符</dt><dd><code>x</code> 墙、<code>.</code> 地板、<code>i</code> 起点、<code>o</code> 过关门、<code>e</code> 出口。</dd>
       <dt>剧情配对</dt><dd><code>story.csv</code> 同时给出 <code>play_order</code>（实际显示顺序）、<code>pair_room</code>（配对房间）、<code>role</code>（正走进入剧情 / 倒走通过剧情 / 转折剧情）与 <code>source_room</code>（原始数据所属房间）。</dd>
-      <dt>附带文件</dt><dd><code>rooms/room-00.png</code> … <code>room-09.png</code>（640×640 图片）、<code>rooms.csv</code>（每格一行）、<code>rooms_summary.csv</code>（房间摘要）、<code>story.csv</code>（剧情、配对与颜色）、<code>flow.json</code>（全部数据的 JSON）、<code>FLOW.md</code>（文字版）。上一版产物在 <code>初版/</code>。</dd>
+      <dt>附带文件</dt><dd><code>rooms/room-00.png</code> … <code>room-09.png</code>（640×640 图片）、<code>rooms/room-00.txt</code> … <code>room-09.txt</code>（32×32 ASCII 点阵地图）、<code>rooms.csv</code>（每格一行）、<code>rooms_summary.csv</code>（房间摘要）、<code>story.csv</code>（剧情、配对与颜色）、<code>flow.json</code>（全部数据的 JSON）、<code>FLOW.md</code>（文字版）。上一版产物在 <code>初版/</code>。</dd>
       <dt>重新生成</dt><dd>在仓库根目录执行 <code>python tools/build_flow.py</code>（需要本地存在被忽略的 <code>game/yuandian.dat</code>）。</dd>
     </dl>
   </div>
@@ -956,6 +958,8 @@ def build_markdown(model, story):
         a(f"## 房间 {r['lv']}")
         a("")
         a(f"![房间 {r['lv']} 格子图](rooms/room-{r['lv']:02d}.png)")
+        a("")
+        a(f"ASCII 点阵地图：[rooms/room-{r['lv']:02d}.txt](rooms/room-{r['lv']:02d}.txt)")
         a("")
         a("```text")
         for row in r["grid"]:
@@ -1125,6 +1129,9 @@ def main():
     rooms_dir.mkdir(exist_ok=True)
     for r in model:
         make_room_png(r, rooms_dir / f"room-{r['lv']:02d}.png")
+        (rooms_dir / f"room-{r['lv']:02d}.txt").write_text(
+            "\n".join(r["grid"]) + "\n", encoding="utf-8", newline="\n"
+        )
 
     # HTML + Markdown
     (ROOT / "flow.html").write_text(build_html(model, story, parsed), encoding="utf-8")

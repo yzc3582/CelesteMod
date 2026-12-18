@@ -93,6 +93,8 @@
 
 ![房间 0 格子图](rooms/room-00.png)
 
+ASCII 点阵地图：[rooms/room-00.txt](rooms/room-00.txt)
+
 ```text
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
@@ -138,6 +140,8 @@ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ## 房间 1
 
 ![房间 1 格子图](rooms/room-01.png)
+
+ASCII 点阵地图：[rooms/room-01.txt](rooms/room-01.txt)
 
 ```text
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
@@ -197,6 +201,8 @@ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
 ![房间 2 格子图](rooms/room-02.png)
 
+ASCII 点阵地图：[rooms/room-02.txt](rooms/room-02.txt)
+
 ```text
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
@@ -254,6 +260,8 @@ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ## 房间 3
 
 ![房间 3 格子图](rooms/room-03.png)
+
+ASCII 点阵地图：[rooms/room-03.txt](rooms/room-03.txt)
 
 ```text
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
@@ -313,6 +321,8 @@ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
 ![房间 4 格子图](rooms/room-04.png)
 
+ASCII 点阵地图：[rooms/room-04.txt](rooms/room-04.txt)
+
 ```text
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
@@ -370,6 +380,8 @@ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ## 房间 5
 
 ![房间 5 格子图](rooms/room-05.png)
+
+ASCII 点阵地图：[rooms/room-05.txt](rooms/room-05.txt)
 
 ```text
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
@@ -429,6 +441,8 @@ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
 ![房间 6 格子图](rooms/room-06.png)
 
+ASCII 点阵地图：[rooms/room-06.txt](rooms/room-06.txt)
+
 ```text
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
@@ -486,6 +500,8 @@ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ## 房间 7
 
 ![房间 7 格子图](rooms/room-07.png)
+
+ASCII 点阵地图：[rooms/room-07.txt](rooms/room-07.txt)
 
 ```text
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
@@ -545,6 +561,8 @@ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
 ![房间 8 格子图](rooms/room-08.png)
 
+ASCII 点阵地图：[rooms/room-08.txt](rooms/room-08.txt)
+
 ```text
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 x..............................x
@@ -602,6 +620,8 @@ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ## 房间 9
 
 ![房间 9 格子图](rooms/room-09.png)
+
+ASCII 点阵地图：[rooms/room-09.txt](rooms/room-09.txt)
 
 ```text
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
