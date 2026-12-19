@@ -11,6 +11,8 @@
       Version: 1.6.80
     - Name: FrostHelper
       Version: 1.81.2
+    - Name: LuckyHelper
+      Version: 0.33.4
     - Name: MaxHelpingHand
       Version: 1.40.12
     - Name: VivHelper
