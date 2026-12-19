@@ -1,0 +1,6 @@
+Enabled: true
+StopDelayMs: 0
+RampMs: 0
+SpeedThreshold: 0
+PositionMode: false
+IgnoreBlockedInput: true
