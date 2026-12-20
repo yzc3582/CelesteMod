@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OneStepBack · 地图逆向报告</title>
+<style>
+:root {
+  --font: "Maple Mono Normal NF CN", "Maple Mono NF CN", "Maple Mono", "Sarasa Term SC Nerd", ui-monospace, monospace;
+  --ink:#15181c; --muted:#5f6672; --line:#e2e5ea; --bg:#f5f6f8; --card:#ffffff;
+  --fg:#ffffff; --mapbg:#9d9d9d;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--font); line-height:1.65; font-size:14px; }
+code, pre, .ascii-map { font-family:var(--font); }
+.page { max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; }
+header.hero { background:#111418; color:#fff; border-radius:16px; padding:30px 32px 26px; box-shadow:0 10px 30px rgba(0,0,0,.16); }
+header.hero h1 { margin:0 0 8px; font-size:30px; letter-spacing:.02em; }
+header.hero p { margin:4px 0; color:#c9ced6; }
+header.hero .meta { margin-top:14px; font-size:12px; color:#9aa3b0; }
+header.hero a { color:#9fc3ff; }
+section { margin-top:30px; }
+h2.sec { font-size:21px; margin:0 0 14px; padding-left:10px; border-left:5px solid #111418; }
+h3 { margin:18px 0 8px; font-size:16px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px; box-shadow:0 2px 8px rgba(20,30,50,.04); }
+.note { background:#fff9e7; border:1px solid #f1dfa6; border-radius:10px; padding:10px 14px; color:#5b4b1f; font-size:13px; }
+.muted { color:var(--muted); }
+.small { font-size:12px; }
+code { font-size:.95em; background:#f0f2f5; padding:1px 5px; border-radius:4px; }
+.table-wrap { overflow-x:auto; border-radius:12px; border:1px solid var(--line); }
+table { width:100%; border-collapse:collapse; font-size:13px; background:#fff; }
+th, td { border:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:middle; }
+th { background:#f0f2f5; font-weight:700; white-space:nowrap; }
+td.num { text-align:right; font-variant-numeric: tabular-nums; white-space:nowrap; }
+.table-wrap table { border:0; }
+.table-wrap th, .table-wrap td { border-left:0; border-right:0; }
+.tile-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; }
+.tile-card { display:flex; align-items:center; gap:8px; border:1px solid var(--line); border-radius:8px; padding:6px; background:#fbfbfc; }
+.tile-preview { flex:0 0 auto; line-height:0; }
+.tile-preview svg { display:block; border-radius:3px; }
+.tile-meta { font-size:11px; line-height:1.4; }
+.room-card { background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden; box-shadow:0 3px 12px rgba(20,30,50,.05); margin-bottom:22px; }
+.room-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:12px 18px; border-bottom:1px solid var(--line); background:#fbfbfc; }
+.room-head h2 { margin:0; font-size:19px; }
+.room-links { display:flex; flex-wrap:wrap; gap:10px; font-size:12px; }
+.room-links a { color:#2a4f9a; text-decoration:none; border:1px solid #cbd6ee; background:#f1f5ff; border-radius:999px; padding:2px 9px; }
+.room-links a:hover { text-decoration:underline; }
+.room-body { display:grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap:22px; padding:18px; align-items:start; }
+.map-col { min-width:0; }
+.map-img { display:block; width:100%; max-width:520px; height:auto; border:1px solid var(--line); border-radius:8px; image-rendering:auto; }
+.map-caption { margin-top:7px; color:var(--muted); font-size:11px; }
+.facts { display:grid; gap:6px; }
+.fact { display:grid; grid-template-columns: 150px minmax(0,1fr); gap:10px; font-size:12px; padding:5px 0; border-bottom:1px dashed #e8eaee; }
+.fact .k { color:var(--muted); }
+.marker-chip { display:inline-block; border:1px solid #d0d7e4; background:#f7f9fc; border-radius:6px; padding:1px 6px; margin:1px 3px 1px 0; }
+.ascii-wrap { padding:0 18px 18px; }
+.ascii-title { font-size:12px; color:var(--muted); margin:2px 0 6px; }
+.ascii-map { margin:0; padding:12px; background:#f7f8fa; border:1px solid var(--line); border-radius:8px; font-size:13px; line-height:1.15; letter-spacing:0; overflow-x:auto; white-space:pre; }
+.kv { display:grid; grid-template-columns: 230px minmax(0,1fr); gap:4px 18px; font-size:13px; }
+.kv dt { color:var(--muted); }
+.kv dd { margin:0; }
+footer { margin-top:42px; color:var(--muted); font-size:12px; text-align:center; }
+@media (max-width: 900px) {
+  .room-body { grid-template-columns: 1fr; }
+  .fact { grid-template-columns: 1fr; gap:0; }
+  .kv { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="hero">
+  <h1>OneStepBack · 地图逆向报告</h1>
+  <p>13 个使用中的关卡地图（level 0–12），从反编译代码的 TileGrid 关卡数组精确还原；SVG 使用原始 Tile sprite 矢量帧直接拼接，并另附 33×33 网格分割与 ASCII 点阵。</p>
+  <p class="meta">来源：<code>game/one-step-back-6525.swf</code> · 反编译：<code>Main.as</code> / <code>Tile.as</code> / <code>TileGrid.as</code> · 参考截图：<code>rooms-orig/</code>（按文件名顺序对应房间 00–12）· 字体：Maple Mono Normal NF CN</p>
+</header>
+
+<section>
+  <h2 class="sec">一、为何选择 33×33</h2>
+  <div class="card">
+    <p>游戏在 <code>Main.as</code> 中通过 <code>new TileGrid(stage, this.levels[this.level], 33, 33, 18, 18)</code> 创建地图：<b>rows=33、cols=33、tile_width=18、tile_height=18</b>，舞台为 594×594 px。33×33 正好落在要求的 32×32～40×40 范围内，并且就是游戏原始图块网格，所以选择 <b>33×33</b>，不需要通过缩放或视觉拟合来猜测网格。</p>
+    <p>代码中的 <code>this.levels</code> 实际定义了 16 组数组；<code>mlevel=12</code>，流程只会访问 <code>levels[0..12]</code>，共 13 个房间；另外 3 组（索引 13–15）保留在代码中但不在流程内，本报告未将其作为房间输出。</p>
+  </div>
+</section>
+
+<section>
+  <h2 class="sec">二、格网与图块</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>项目</th><th>数值</th></tr></thead>
+      <tbody>
+        <tr><td>舞台</td><td>594 × 594 px</td></tr>
+        <tr><td>网格</td><td>33 列 × 33 行</td></tr>
+        <tr><td>单格 / 图块</td><td>18 × 18 px（Tile sprite 帧的 SVG 边界为 18.4 × 18.4，属于导出边界）</td></tr>
+        <tr><td>行 / 列访问</td><td><code>levels[level][row][col]</code> → 绘制在 <code>x=col*18, y=row*18</code></td></tr>
+        <tr><td>图块代码</td><td>1–23（1=实心满格；2=空/背景；其余为斜坡、边角、半格等）；s/f/r 等标记按空图块绘制</td></tr>
+        <tr><td>图块来源</td><td><code>DefineSprite_143_Tile</code> 的 1–23 帧；形状 131–142 与 <code>game/shapes/map/*.svg</code> 路径一致，形状 99 用于满格/半格</td></tr>
+        <tr><td>报告配色</td><td>地形 <code>#FFFFFF</code>；背景使用 <code>#9D9D9D</code>（原 SWF 背景 <code>#330099</code>、背景 sprite 渐变 <code>#6A6A6A→#9D9D9D</code>；颜色不是本次逆向重点）</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>ASCII 图块字符表</h3>
+  <div class="tile-grid"><div class="tile-card" id="tile-1"><div class="tile-preview"><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M603.25 -10.55 L603.25 599.3 -6.6 599.3 -6.6 -10.55 603.25 -10.55" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(0.0302,0.0,0.0,0.0302,0.2,0.3)"/></svg></div><div class="tile-meta"><b>代码 1</b> · ASCII <code>#</code><br><span class="muted">shape 99</span></div></div><div class="tile-card" id="tile-2"><div class="tile-preview"><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/></svg></div><div class="tile-meta"><b>代码 2</b> · ASCII <code>.</code><br><span class="muted">shape —</span></div></div><div class="tile-card" id="tile-3"><div class="tile-preview"><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M18.4 18.4 L0.0 18.4 0.0 0.0 18.4 9.0 18.4 18.4" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.0,0.0,0.0,1.0,0.0,0.0)"/></svg></div><div class="tile-meta"><b>代码 3</b> · ASCII <code>A</code><br><span class="muted">shape 131</span></div></div><div class="tile-card" id="tile-4"><div class="tile-preview"><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M0.0 0.0 L9.4 18.4 0.0 18.4 0.0 0.0" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.9574,0.0,0.0,1.0,0.0,0.0)"/></svg></div><div class="tile-meta"><b>代码 4</b> · ASCII <code>B</code><br><span class="muted">shape 132</span></div></div><div class="tile-card" id="tile-5"><div class="tile-preview"><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M18.4 18.4 L0.0 18.4 0.0 0.0 9.4 0.0 18.4 18.4" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.0,0.0,0.0,1.0,0.0,0.0)"/></svg></div><div class="tile-meta"><b>代码 5</b> · ASCII <code>C</code><br><span class="muted">shape 133</span></div></div><div class="tile-card" id="tile-6"><div class="tile-preview"><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M0.0 0.0 L9.4 18.4 0.0 18.4 0.0 0.0" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.9574,0.0,0.0,0.5109,0.0,9.0)"/></svg></div><div class="tile-meta"><b>代码 6</b> · ASCII <code>D</code><br><span class="muted">shape 132</span></div></div><div class="tile-card" id="tile-7"><div class="tile-preview"><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M0.0 0.0 L9.4 18.4 0.0 18.4 0.0 0.0" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.0,0.0,0.0,1.0,0.0,0.0)"/></svg></div><div class="tile-meta"><b>代码 7</b> · ASCII <code>E</code><br><span class="muted">shape 132</span></div></div><div class="tile-card" id="tile-8"><div class="tile-preview"><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M0.0 18.4 L0.0 9.0 18.4 0.0 18.4 18.4 0.0 18.4" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.0,0.0,0.0,1.0,0.0,0.0)"/></svg></div><div class="tile-meta"><b>代码 8</b> · ASCII <code>F</code><br><span class="muted">shape 134</span></div></div><div class="tile-card" id="tile-9"><div class="tile-preview"><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M18.4 0.0 L18.4 18.4 9.0 18.4 18.4 0.0" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.9574,0.0,0.0,1.0,-17.6,0.0)"/></svg></div><div class="tile-meta"><b>代码 9</b> · ASCII <code>G</code><br><span class="muted">shape 135</span></div></div><div class="tile-card" id="tile-10"><div class="tile-preview"><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M18.4 0.0 L18.4 18.4 0.0 18.4 9.0 0.0 18.4 0.0" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.0,0.0,0.0,1.0,0.0,0.0)"/></svg></div><div class="tile-meta"><b>代码 10</b> · ASCII <code>H</code><br><span class="muted">shape 136</span></div></div><div class="tile-card" id="tile-11"><div class="tile-preview"><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M18.4 0.0 L18.4 18.4 9.0 18.4 18.4 0.0" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.9574,0.0,0.0,0.5109,-17.6,9.0)"/></svg></div><div class="tile-meta"><b>代码 11</b> · ASCII <code>I</code><br><span class="muted">shape 135</span></div></div><div class="tile-card" id="tile-12"><div class="tile-preview"><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M18.4 0.0 L18.4 18.4 9.0 18.4 18.4 0.0" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.0,0.0,0.0,1.0,0.0,0.0)"/></svg></div><div class="tile-meta"><b>代码 12</b> · ASCII <code>J</code><br><span class="muted">shape 135</span></div></div><div class="tile-card" id="tile-13"><div class="tile-preview"><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M0.0 18.4 L0.0 0.0 9.4 0.0 0.0 18.4" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.9574,0.0,0.0,1.0,0.0,0.0)"/></svg></div><div class="tile-meta"><b>代码 13</b> · ASCII <code>K</code><br><span class="muted">shape 137</span></div></div><div class="tile-card" id="tile-14"><div class="tile-preview"><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M18.4 18.4 L9.0 0.0 18.4 0.0 18.4 18.4" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.9574,0.0,0.0,1.0,-17.6,0.0)"/></svg></div><div class="tile-meta"><b>代码 14</b> · ASCII <code>L</code><br><span class="muted">shape 138</span></div></div><div class="tile-card" id="tile-15"><div class="tile-preview"><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M0.0 18.4 L0.0 0.0 18.4 0.0 18.4 9.4 0.0 18.4" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.0,0.0,0.0,1.0,0.0,0.0)"/></svg></div><div class="tile-meta"><b>代码 15</b> · ASCII <code>M</code><br><span class="muted">shape 139</span></div></div><div class="tile-card" id="tile-16"><div class="tile-preview"><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M0.0 18.4 L0.0 0.0 9.4 0.0 0.0 18.4" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.9574,0.0,0.0,0.5109,0.0,0.0)"/></svg></div><div class="tile-meta"><b>代码 16</b> · ASCII <code>N</code><br><span class="muted">shape 137</span></div></div><div class="tile-card" id="tile-17"><div class="tile-preview"><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M18.4 18.4 L9.0 0.0 18.4 0.0 18.4 18.4" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.9574,0.0,0.0,0.5109,-17.6,0.0)"/></svg></div><div class="tile-meta"><b>代码 17</b> · ASCII <code>O</code><br><span class="muted">shape 138</span></div></div><div class="tile-card" id="tile-18"><div class="tile-preview"><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M18.4 18.4 L0.0 9.4 0.0 0.0 18.4 0.0 18.4 18.4" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.0,0.0,0.0,1.0,0.0,0.0)"/></svg></div><div class="tile-meta"><b>代码 18</b> · ASCII <code>P</code><br><span class="muted">shape 140</span></div></div><div class="tile-card" id="tile-19"><div class="tile-preview"><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M0.0 0.0 L18.4 0.0 9.4 18.4 0.0 18.4 0.0 0.0" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.0,0.0,0.0,1.0,0.0,0.0)"/></svg></div><div class="tile-meta"><b>代码 19</b> · ASCII <code>Q</code><br><span class="muted">shape 141</span></div></div><div class="tile-card" id="tile-20"><div class="tile-preview"><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M0.0 18.4 L0.0 0.0 9.4 0.0 0.0 18.4" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.0,0.0,0.0,1.0,0.0,0.0)"/></svg></div><div class="tile-meta"><b>代码 20</b> · ASCII <code>R</code><br><span class="muted">shape 137</span></div></div><div class="tile-card" id="tile-21"><div class="tile-preview"><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M18.4 0.0 L18.4 18.4 9.0 18.4 0.0 0.0 18.4 0.0" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.0,0.0,0.0,1.0,0.0,0.0)"/></svg></div><div class="tile-meta"><b>代码 21</b> · ASCII <code>S</code><br><span class="muted">shape 142</span></div></div><div class="tile-card" id="tile-22"><div class="tile-preview"><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M18.4 18.4 L9.0 0.0 18.4 0.0 18.4 18.4" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.0,0.0,0.0,1.0,0.0,0.0)"/></svg></div><div class="tile-meta"><b>代码 22</b> · ASCII <code>T</code><br><span class="muted">shape 138</span></div></div><div class="tile-card" id="tile-23"><div class="tile-preview"><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M603.25 -10.55 L603.25 599.3 -6.6 599.3 -6.6 -10.55 603.25 -10.55" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(0.0302,0.0,0.0,0.0154,0.2,9.15)"/></svg></div><div class="tile-meta"><b>代码 23</b> · ASCII <code>U</code><br><span class="muted">shape 99</span></div></div></div>
+  <div class="table-wrap" style="margin-top:12px">
+    <table>
+      <thead><tr><th>预览</th><th>代码</th><th>ASCII</th><th>几何</th><th>shape</th><th>Tile 帧 transform (a,b,c,d,e,f)</th></tr></thead>
+      <tbody><tr><td><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M603.25 -10.55 L603.25 599.3 -6.6 599.3 -6.6 -10.55 603.25 -10.55" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(0.0302,0.0,0.0,0.0302,0.2,0.3)"/></svg></td><td class="num">1</td><td><code>#</code></td><td>实心（满格）</td><td><code>99</code></td><td class="small"><code>0.0302, 0, 0, 0.0302, 0.2, 0.3</code></td></tr><tr><td><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/></svg></td><td class="num">2</td><td><code>.</code></td><td>空（背景）</td><td><code>—</code></td><td class="small"><code>—</code></td></tr><tr><td><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M18.4 18.4 L0.0 18.4 0.0 0.0 18.4 9.0 18.4 18.4" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.0,0.0,0.0,1.0,0.0,0.0)"/></svg></td><td class="num">3</td><td><code>A</code></td><td>斜坡 / 边角图块（shape 131）</td><td><code>131</code></td><td class="small"><code>1, 0, 0, 1, 0, 0</code></td></tr><tr><td><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M0.0 0.0 L9.4 18.4 0.0 18.4 0.0 0.0" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.9574,0.0,0.0,1.0,0.0,0.0)"/></svg></td><td class="num">4</td><td><code>B</code></td><td>斜坡 / 边角图块（shape 132）</td><td><code>132</code></td><td class="small"><code>1.9574, 0, 0, 1, 0, 0</code></td></tr><tr><td><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M18.4 18.4 L0.0 18.4 0.0 0.0 9.4 0.0 18.4 18.4" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.0,0.0,0.0,1.0,0.0,0.0)"/></svg></td><td class="num">5</td><td><code>C</code></td><td>斜坡 / 边角图块（shape 133）</td><td><code>133</code></td><td class="small"><code>1, 0, 0, 1, 0, 0</code></td></tr><tr><td><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M0.0 0.0 L9.4 18.4 0.0 18.4 0.0 0.0" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.9574,0.0,0.0,0.5109,0.0,9.0)"/></svg></td><td class="num">6</td><td><code>D</code></td><td>斜坡 / 边角图块（shape 132）</td><td><code>132</code></td><td class="small"><code>1.9574, 0, 0, 0.5109, 0, 9</code></td></tr><tr><td><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M0.0 0.0 L9.4 18.4 0.0 18.4 0.0 0.0" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.0,0.0,0.0,1.0,0.0,0.0)"/></svg></td><td class="num">7</td><td><code>E</code></td><td>斜坡 / 边角图块（shape 132）</td><td><code>132</code></td><td class="small"><code>1, 0, 0, 1, 0, 0</code></td></tr><tr><td><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M0.0 18.4 L0.0 9.0 18.4 0.0 18.4 18.4 0.0 18.4" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.0,0.0,0.0,1.0,0.0,0.0)"/></svg></td><td class="num">8</td><td><code>F</code></td><td>斜坡 / 边角图块（shape 134）</td><td><code>134</code></td><td class="small"><code>1, 0, 0, 1, 0, 0</code></td></tr><tr><td><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M18.4 0.0 L18.4 18.4 9.0 18.4 18.4 0.0" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.9574,0.0,0.0,1.0,-17.6,0.0)"/></svg></td><td class="num">9</td><td><code>G</code></td><td>斜坡 / 边角图块（shape 135）</td><td><code>135</code></td><td class="small"><code>1.9574, 0, 0, 1, -17.6, 0</code></td></tr><tr><td><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M18.4 0.0 L18.4 18.4 0.0 18.4 9.0 0.0 18.4 0.0" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.0,0.0,0.0,1.0,0.0,0.0)"/></svg></td><td class="num">10</td><td><code>H</code></td><td>斜坡 / 边角图块（shape 136）</td><td><code>136</code></td><td class="small"><code>1, 0, 0, 1, 0, 0</code></td></tr><tr><td><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M18.4 0.0 L18.4 18.4 9.0 18.4 18.4 0.0" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.9574,0.0,0.0,0.5109,-17.6,9.0)"/></svg></td><td class="num">11</td><td><code>I</code></td><td>斜坡 / 边角图块（shape 135）</td><td><code>135</code></td><td class="small"><code>1.9574, 0, 0, 0.5109, -17.6, 9</code></td></tr><tr><td><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M18.4 0.0 L18.4 18.4 9.0 18.4 18.4 0.0" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.0,0.0,0.0,1.0,0.0,0.0)"/></svg></td><td class="num">12</td><td><code>J</code></td><td>斜坡 / 边角图块（shape 135）</td><td><code>135</code></td><td class="small"><code>1, 0, 0, 1, 0, 0</code></td></tr><tr><td><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M0.0 18.4 L0.0 0.0 9.4 0.0 0.0 18.4" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.9574,0.0,0.0,1.0,0.0,0.0)"/></svg></td><td class="num">13</td><td><code>K</code></td><td>斜坡 / 边角图块（shape 137）</td><td><code>137</code></td><td class="small"><code>1.9574, 0, 0, 1, 0, 0</code></td></tr><tr><td><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M18.4 18.4 L9.0 0.0 18.4 0.0 18.4 18.4" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.9574,0.0,0.0,1.0,-17.6,0.0)"/></svg></td><td class="num">14</td><td><code>L</code></td><td>斜坡 / 边角图块（shape 138）</td><td><code>138</code></td><td class="small"><code>1.9574, 0, 0, 1, -17.6, 0</code></td></tr><tr><td><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M0.0 18.4 L0.0 0.0 18.4 0.0 18.4 9.4 0.0 18.4" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.0,0.0,0.0,1.0,0.0,0.0)"/></svg></td><td class="num">15</td><td><code>M</code></td><td>斜坡 / 边角图块（shape 139）</td><td><code>139</code></td><td class="small"><code>1, 0, 0, 1, 0, 0</code></td></tr><tr><td><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M0.0 18.4 L0.0 0.0 9.4 0.0 0.0 18.4" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.9574,0.0,0.0,0.5109,0.0,0.0)"/></svg></td><td class="num">16</td><td><code>N</code></td><td>斜坡 / 边角图块（shape 137）</td><td><code>137</code></td><td class="small"><code>1.9574, 0, 0, 0.5109, 0, 0</code></td></tr><tr><td><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M18.4 18.4 L9.0 0.0 18.4 0.0 18.4 18.4" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.9574,0.0,0.0,0.5109,-17.6,0.0)"/></svg></td><td class="num">17</td><td><code>O</code></td><td>斜坡 / 边角图块（shape 138）</td><td><code>138</code></td><td class="small"><code>1.9574, 0, 0, 0.5109, -17.6, 0</code></td></tr><tr><td><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M18.4 18.4 L0.0 9.4 0.0 0.0 18.4 0.0 18.4 18.4" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.0,0.0,0.0,1.0,0.0,0.0)"/></svg></td><td class="num">18</td><td><code>P</code></td><td>斜坡 / 边角图块（shape 140）</td><td><code>140</code></td><td class="small"><code>1, 0, 0, 1, 0, 0</code></td></tr><tr><td><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M0.0 0.0 L18.4 0.0 9.4 18.4 0.0 18.4 0.0 0.0" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.0,0.0,0.0,1.0,0.0,0.0)"/></svg></td><td class="num">19</td><td><code>Q</code></td><td>斜坡 / 边角图块（shape 141）</td><td><code>141</code></td><td class="small"><code>1, 0, 0, 1, 0, 0</code></td></tr><tr><td><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M0.0 18.4 L0.0 0.0 9.4 0.0 0.0 18.4" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.0,0.0,0.0,1.0,0.0,0.0)"/></svg></td><td class="num">20</td><td><code>R</code></td><td>斜坡 / 边角图块（shape 137）</td><td><code>137</code></td><td class="small"><code>1, 0, 0, 1, 0, 0</code></td></tr><tr><td><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M18.4 0.0 L18.4 18.4 9.0 18.4 0.0 0.0 18.4 0.0" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.0,0.0,0.0,1.0,0.0,0.0)"/></svg></td><td class="num">21</td><td><code>S</code></td><td>斜坡 / 边角图块（shape 142）</td><td><code>142</code></td><td class="small"><code>1, 0, 0, 1, 0, 0</code></td></tr><tr><td><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M18.4 18.4 L9.0 0.0 18.4 0.0 18.4 18.4" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(1.0,0.0,0.0,1.0,0.0,0.0)"/></svg></td><td class="num">22</td><td><code>T</code></td><td>斜坡 / 边角图块（shape 138）</td><td><code>138</code></td><td class="small"><code>1, 0, 0, 1, 0, 0</code></td></tr><tr><td><svg viewBox="0 0 18.4 18.4" width="46" height="46" aria-hidden="true"><rect width="18.4" height="18.4" fill="#9d9d9d"/><path d="M603.25 -10.55 L603.25 599.3 -6.6 599.3 -6.6 -10.55 603.25 -10.55" fill="#ffffff" fill-rule="evenodd" stroke="none" transform="matrix(0.0302,0.0,0.0,0.0154,0.2,9.15)"/></svg></td><td class="num">23</td><td><code>U</code></td><td>半格实心（下半）</td><td><code>99</code></td><td class="small"><code>0.0302, 0, 0, 0.0154, 0.2, 9.15</code></td></tr></tbody>
+    </table>
+  </div>
+  <p class="muted" style="margin-top:8px">ASCII 标记：<code>s</code>=起点/门标记，<code>f</code>=终点/门标记，<code>r</code>=星形标记，<code>x</code>=代码中的 <code>ff</code> 标记（只出现在未使用数组中）。这些标记所在图块在 TileGrid 中仍是空图块 2，SVG 地形不绘制它们；坐标见每房间信息。</p>
+</section>
+
+<section>
+  <h2 class="sec">三、房间列表</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>房间</th><th>文件</th><th>参考截图（rooms-orig）</th><th>有效地形格数</th><th>标记坐标</th></tr></thead>
+      <tbody><tr><td class="num"><a href="#room-0">00</a></td><td><a href="rooms/room-00.svg">SVG</a> · <a href="rooms/room-00.grid.svg">网格 SVG</a> · <a href="rooms/room-00.txt">ASCII</a></td><td><code>output-00.00.02.259.png</code></td><td class="num">695</td><td class="small">f: (30,24) s: (2,30)</td></tr><tr><td class="num"><a href="#room-1">01</a></td><td><a href="rooms/room-01.svg">SVG</a> · <a href="rooms/room-01.grid.svg">网格 SVG</a> · <a href="rooms/room-01.txt">ASCII</a></td><td><code>output-00.00.13.772.png</code></td><td class="num">965</td><td class="small">f: (30,17) s: (2,17)</td></tr><tr><td class="num"><a href="#room-2">02</a></td><td><a href="rooms/room-02.svg">SVG</a> · <a href="rooms/room-02.grid.svg">网格 SVG</a> · <a href="rooms/room-02.txt">ASCII</a></td><td><code>output-00.00.19.681.png</code></td><td class="num">949</td><td class="small">f: (2,9) s: (30,17)</td></tr><tr><td class="num"><a href="#room-3">03</a></td><td><a href="rooms/room-03.svg">SVG</a> · <a href="rooms/room-03.grid.svg">网格 SVG</a> · <a href="rooms/room-03.txt">ASCII</a></td><td><code>output-00.00.26.659.png</code></td><td class="num">701</td><td class="small">f: (28,8) s: (4,29)</td></tr><tr><td class="num"><a href="#room-4">04</a></td><td><a href="rooms/room-04.svg">SVG</a> · <a href="rooms/room-04.grid.svg">网格 SVG</a> · <a href="rooms/room-04.txt">ASCII</a></td><td><code>output-00.00.42.535.png</code></td><td class="num">792</td><td class="small">f: (23,12) s: (10,26)</td></tr><tr><td class="num"><a href="#room-5">05</a></td><td><a href="rooms/room-05.svg">SVG</a> · <a href="rooms/room-05.grid.svg">网格 SVG</a> · <a href="rooms/room-05.txt">ASCII</a></td><td><code>output-00.00.56.543.png</code></td><td class="num">835</td><td class="small">f: (20,13) s: (5,25)</td></tr><tr><td class="num"><a href="#room-6">06</a></td><td><a href="rooms/room-06.svg">SVG</a> · <a href="rooms/room-06.grid.svg">网格 SVG</a> · <a href="rooms/room-06.txt">ASCII</a></td><td><code>output-00.01.24.902.png</code></td><td class="num">640</td><td class="small">f: (23,6) s: (9,6)</td></tr><tr><td class="num"><a href="#room-7">07</a></td><td><a href="rooms/room-07.svg">SVG</a> · <a href="rooms/room-07.grid.svg">网格 SVG</a> · <a href="rooms/room-07.txt">ASCII</a></td><td><code>output-00.01.53.560.png</code></td><td class="num">965</td><td class="small">f: (30,17) s: (2,17)</td></tr><tr><td class="num"><a href="#room-8">08</a></td><td><a href="rooms/room-08.svg">SVG</a> · <a href="rooms/room-08.grid.svg">网格 SVG</a> · <a href="rooms/room-08.txt">ASCII</a></td><td><code>output-00.02.19.693.png</code></td><td class="num">205</td><td class="small">f: (8,6) s: (18,6)</td></tr><tr><td class="num"><a href="#room-9">09</a></td><td><a href="rooms/room-09.svg">SVG</a> · <a href="rooms/room-09.grid.svg">网格 SVG</a> · <a href="rooms/room-09.txt">ASCII</a></td><td><code>output-00.02.38.676.png</code></td><td class="num">191</td><td class="small">f: (24,9) s: (7,9)</td></tr><tr><td class="num"><a href="#room-10">10</a></td><td><a href="rooms/room-10.svg">SVG</a> · <a href="rooms/room-10.grid.svg">网格 SVG</a> · <a href="rooms/room-10.txt">ASCII</a></td><td><code>output-00.03.03.384.png</code></td><td class="num">524</td><td class="small">f: (18,4) s: (14,4)</td></tr><tr><td class="num"><a href="#room-11">11</a></td><td><a href="rooms/room-11.svg">SVG</a> · <a href="rooms/room-11.grid.svg">网格 SVG</a> · <a href="rooms/room-11.txt">ASCII</a></td><td><code>output-00.03.41.630.png</code></td><td class="num">721</td><td class="small">f: (23,9) s: (26,9)</td></tr><tr><td class="num"><a href="#room-12">12</a></td><td><a href="rooms/room-12.svg">SVG</a> · <a href="rooms/room-12.grid.svg">网格 SVG</a> · <a href="rooms/room-12.txt">ASCII</a></td><td><code>output-00.06.13.658.png</code></td><td class="num">1023</td><td class="small">r: (29,17) s: (3,17)</td></tr></tbody>
+    </table>
+  </div>
+  <p class="muted" style="margin-top:8px"><a href="#room-0">房间 00</a> · <a href="#room-1">房间 01</a> · <a href="#room-2">房间 02</a> · <a href="#room-3">房间 03</a> · <a href="#room-4">房间 04</a> · <a href="#room-5">房间 05</a> · <a href="#room-6">房间 06</a> · <a href="#room-7">房间 07</a> · <a href="#room-8">房间 08</a> · <a href="#room-9">房间 09</a> · <a href="#room-10">房间 10</a> · <a href="#room-11">房间 11</a> · <a href="#room-12">房间 12</a></p>
+</section>
+
+<section>
+  <h2 class="sec">四、每个房间</h2>
+  
+      <article class="room-card" id="room-0">
+        <header class="room-head">
+          <h2>房间 00</h2>
+          <div class="room-links">
+            <a href="rooms/room-00.svg">精确 SVG</a>
+            <a href="rooms/room-00.grid.svg">网格 SVG</a>
+            <a href="rooms/room-00.txt">ASCII</a>
+          </div>
+        </header>
+        <div class="room-body">
+          <div class="map-col">
+            <a href="rooms/room-00.svg"><img class="map-img" src="rooms/room-00.grid.svg" alt="房间 00 地图像素/矢量图（含 33×33 网格）" loading="lazy"></a>
+            <div class="map-caption">33×33 网格，每格 18×18px，舞台 594×594px；图像由原始 Tile sprite 的 SVG 帧直接拼接，不含拟合。</div>
+          </div>
+          <div class="info-col">
+            <div class="facts">
+              <div class="fact"><span class="k">网格</span><span class="v">33 × 33（行列）· 图块 18 × 18 px</span></div>
+              <div class="fact"><span class="k">有效地形图块数</span><span class="v">695（不含空图块 2）</span></div>
+              <div class="fact"><span class="k">标记位置</span><span class="v"><span class="marker-chip"><b>f</b> (30,24)</span><span class="marker-chip"><b>s</b> (2,30)</span></span></div>
+              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-orig/output-00.00.02.259.png">rooms-orig/output-00.00.02.259.png</a></span></div>
+              
+              <div class="fact"><span class="k">图块代码计数</span><span class="v small">1:693 2:392 f:1 s:1 13:1 14:1</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="ascii-wrap">
+          <div class="ascii-title">ASCII 点阵拟合（33×33，一格一图块；图例见上）</div>
+          <pre class="ascii-map">#################################
+#################################
+#K.............................L#
+#...............................#
+#...............................#
+#########################.......#
+##########################......#
+###########################.....#
+############################....#
+#############################...#
+#############################...#
+#############################...#
+#############################...#
+#############################...#
+#############################...#
+#############################...#
+#############################...#
+#############################...#
+#############################...#
+#############################...#
+#...............................#
+#...............................#
+#...............................#
+#...............................#
+#.............................f.#
+#......................##########
+#.....................###########
+#....................############
+#...........#####################
+#..........######################
+#.s.......#######################
+#################################
+#################################</pre>
+        </div>
+      </article>
+      <article class="room-card" id="room-1">
+        <header class="room-head">
+          <h2>房间 01</h2>
+          <div class="room-links">
+            <a href="rooms/room-01.svg">精确 SVG</a>
+            <a href="rooms/room-01.grid.svg">网格 SVG</a>
+            <a href="rooms/room-01.txt">ASCII</a>
+          </div>
+        </header>
+        <div class="room-body">
+          <div class="map-col">
+            <a href="rooms/room-01.svg"><img class="map-img" src="rooms/room-01.grid.svg" alt="房间 01 地图像素/矢量图（含 33×33 网格）" loading="lazy"></a>
+            <div class="map-caption">33×33 网格，每格 18×18px，舞台 594×594px；图像由原始 Tile sprite 的 SVG 帧直接拼接，不含拟合。</div>
+          </div>
+          <div class="info-col">
+            <div class="facts">
+              <div class="fact"><span class="k">网格</span><span class="v">33 × 33（行列）· 图块 18 × 18 px</span></div>
+              <div class="fact"><span class="k">有效地形图块数</span><span class="v">965（不含空图块 2）</span></div>
+              <div class="fact"><span class="k">标记位置</span><span class="v"><span class="marker-chip"><b>f</b> (30,17)</span><span class="marker-chip"><b>s</b> (2,17)</span></span></div>
+              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-orig/output-00.00.13.772.png">rooms-orig/output-00.00.13.772.png</a></span></div>
+              
+              <div class="fact"><span class="k">图块代码计数</span><span class="v small">1:965 2:122 f:1 s:1</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="ascii-wrap">
+          <div class="ascii-title">ASCII 点阵拟合（33×33，一格一图块；图例见上）</div>
+          <pre class="ascii-map">#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#...............................#
+#...............................#
+#...............................#
+#.s...........................f.#
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################</pre>
+        </div>
+      </article>
+      <article class="room-card" id="room-2">
+        <header class="room-head">
+          <h2>房间 02</h2>
+          <div class="room-links">
+            <a href="rooms/room-02.svg">精确 SVG</a>
+            <a href="rooms/room-02.grid.svg">网格 SVG</a>
+            <a href="rooms/room-02.txt">ASCII</a>
+          </div>
+        </header>
+        <div class="room-body">
+          <div class="map-col">
+            <a href="rooms/room-02.svg"><img class="map-img" src="rooms/room-02.grid.svg" alt="房间 02 地图像素/矢量图（含 33×33 网格）" loading="lazy"></a>
+            <div class="map-caption">33×33 网格，每格 18×18px，舞台 594×594px；图像由原始 Tile sprite 的 SVG 帧直接拼接，不含拟合。</div>
+          </div>
+          <div class="info-col">
+            <div class="facts">
+              <div class="fact"><span class="k">网格</span><span class="v">33 × 33（行列）· 图块 18 × 18 px</span></div>
+              <div class="fact"><span class="k">有效地形图块数</span><span class="v">949（不含空图块 2）</span></div>
+              <div class="fact"><span class="k">标记位置</span><span class="v"><span class="marker-chip"><b>f</b> (2,9)</span><span class="marker-chip"><b>s</b> (30,17)</span></span></div>
+              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-orig/output-00.00.19.681.png">rooms-orig/output-00.00.19.681.png</a></span></div>
+              <div class="fact"><span class="k">规范化</span><span class="v">row 9 len 32; row 11 len 34; row 12 len 35; row 13 len 34（不足补 1，多余截断）</span></div>
+              <div class="fact"><span class="k">图块代码计数</span><span class="v small">1:933 2:138 4:8 f:1 s:1 14:8</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="ascii-wrap">
+          <div class="ascii-title">ASCII 点阵拟合（33×33，一格一图块；图例见上）</div>
+          <pre class="ascii-map">#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#.......L########################
+#........L#######################
+#.........L######################
+#.f........L#####################
+######B.......L##################
+#######B.......L#################
+########B.......L################
+#########B.......L###############
+##########B.....................#
+###########B....................#
+############B...................#
+#############B................s.#
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################</pre>
+        </div>
+      </article>
+      <article class="room-card" id="room-3">
+        <header class="room-head">
+          <h2>房间 03</h2>
+          <div class="room-links">
+            <a href="rooms/room-03.svg">精确 SVG</a>
+            <a href="rooms/room-03.grid.svg">网格 SVG</a>
+            <a href="rooms/room-03.txt">ASCII</a>
+          </div>
+        </header>
+        <div class="room-body">
+          <div class="map-col">
+            <a href="rooms/room-03.svg"><img class="map-img" src="rooms/room-03.grid.svg" alt="房间 03 地图像素/矢量图（含 33×33 网格）" loading="lazy"></a>
+            <div class="map-caption">33×33 网格，每格 18×18px，舞台 594×594px；图像由原始 Tile sprite 的 SVG 帧直接拼接，不含拟合。</div>
+          </div>
+          <div class="info-col">
+            <div class="facts">
+              <div class="fact"><span class="k">网格</span><span class="v">33 × 33（行列）· 图块 18 × 18 px</span></div>
+              <div class="fact"><span class="k">有效地形图块数</span><span class="v">701（不含空图块 2）</span></div>
+              <div class="fact"><span class="k">标记位置</span><span class="v"><span class="marker-chip"><b>f</b> (28,8)</span><span class="marker-chip"><b>s</b> (4,29)</span></span></div>
+              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-orig/output-00.00.26.659.png">rooms-orig/output-00.00.26.659.png</a></span></div>
+              
+              <div class="fact"><span class="k">图块代码计数</span><span class="v small">1:687 2:386 4:3 9:3 f:1 s:1 13:4 14:4</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="ascii-wrap">
+          <div class="ascii-title">ASCII 点阵拟合（33×33，一格一图块；图例见上）</div>
+          <pre class="ascii-map">#################################
+#################################
+#################################
+#################################
+#################################
+###K..........................L##
+##K............................##
+##.............................##
+##..........................f.G##
+##....G##########################
+##....###########################
+##....###########################
+##....###########################
+##....###########################
+##....###########################
+##....L##########################
+##...........................L###
+##............................L##
+##.............................##
+##B............................##
+##########################B....##
+###########################....##
+###########################....##
+###########################....##
+###########################....##
+##########################K....##
+##K............................##
+##.............................##
+##.............................##
+##B.s.........................G##
+#################################
+#################################
+#################################</pre>
+        </div>
+      </article>
+      <article class="room-card" id="room-4">
+        <header class="room-head">
+          <h2>房间 04</h2>
+          <div class="room-links">
+            <a href="rooms/room-04.svg">精确 SVG</a>
+            <a href="rooms/room-04.grid.svg">网格 SVG</a>
+            <a href="rooms/room-04.txt">ASCII</a>
+          </div>
+        </header>
+        <div class="room-body">
+          <div class="map-col">
+            <a href="rooms/room-04.svg"><img class="map-img" src="rooms/room-04.grid.svg" alt="房间 04 地图像素/矢量图（含 33×33 网格）" loading="lazy"></a>
+            <div class="map-caption">33×33 网格，每格 18×18px，舞台 594×594px；图像由原始 Tile sprite 的 SVG 帧直接拼接，不含拟合。</div>
+          </div>
+          <div class="info-col">
+            <div class="facts">
+              <div class="fact"><span class="k">网格</span><span class="v">33 × 33（行列）· 图块 18 × 18 px</span></div>
+              <div class="fact"><span class="k">有效地形图块数</span><span class="v">792（不含空图块 2）</span></div>
+              <div class="fact"><span class="k">标记位置</span><span class="v"><span class="marker-chip"><b>f</b> (23,12)</span><span class="marker-chip"><b>s</b> (10,26)</span></span></div>
+              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-orig/output-00.00.42.535.png">rooms-orig/output-00.00.42.535.png</a></span></div>
+              
+              <div class="fact"><span class="k">图块代码计数</span><span class="v small">1:752 2:295 4:10 9:10 f:1 s:1 13:10 14:10</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="ascii-wrap">
+          <div class="ascii-title">ASCII 点阵拟合（33×33，一格一图块；图例见上）</div>
+          <pre class="ascii-map">#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#######K.....L#####K.....L#######
+######K.......L###K.......L######
+#####K.........L#K.........L#####
+####K.......................L####
+###K...................f.....L###
+###....G#####B.....G#####B....###
+###....#######.....#######....###
+###....#######.....#######....###
+###....#######.....#######....###
+###....#######.....#######....###
+###....#######.....#######....###
+###....#######.....#######....###
+###....#######.....#######....###
+###....L#####K.....L#####K....###
+###B.........................G###
+####B.......................G####
+#####B.........G#B.........G#####
+######B.......G###B.......G######
+#######B..s..G#####B.....G#######
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################</pre>
+        </div>
+      </article>
+      <article class="room-card" id="room-5">
+        <header class="room-head">
+          <h2>房间 05</h2>
+          <div class="room-links">
+            <a href="rooms/room-05.svg">精确 SVG</a>
+            <a href="rooms/room-05.grid.svg">网格 SVG</a>
+            <a href="rooms/room-05.txt">ASCII</a>
+          </div>
+        </header>
+        <div class="room-body">
+          <div class="map-col">
+            <a href="rooms/room-05.svg"><img class="map-img" src="rooms/room-05.grid.svg" alt="房间 05 地图像素/矢量图（含 33×33 网格）" loading="lazy"></a>
+            <div class="map-caption">33×33 网格，每格 18×18px，舞台 594×594px；图像由原始 Tile sprite 的 SVG 帧直接拼接，不含拟合。</div>
+          </div>
+          <div class="info-col">
+            <div class="facts">
+              <div class="fact"><span class="k">网格</span><span class="v">33 × 33（行列）· 图块 18 × 18 px</span></div>
+              <div class="fact"><span class="k">有效地形图块数</span><span class="v">835（不含空图块 2）</span></div>
+              <div class="fact"><span class="k">标记位置</span><span class="v"><span class="marker-chip"><b>f</b> (20,13)</span><span class="marker-chip"><b>s</b> (5,25)</span></span></div>
+              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-orig/output-00.00.56.543.png">rooms-orig/output-00.00.56.543.png</a></span></div>
+              
+              <div class="fact"><span class="k">图块代码计数</span><span class="v small">1:791 2:252 4:2 9:20 f:1 s:1 13:20 14:2</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="ascii-wrap">
+          <div class="ascii-title">ASCII 点阵拟合（33×33，一格一图块；图例见上）</div>
+          <pre class="ascii-map">#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+############K.................L##
+###########K...................L#
+##########K.....................#
+#########K..........f...........#
+########K......G########K......G#
+#######K......G########K......G##
+######K......G########K......G###
+#####K......G########K......G####
+####K......G########K......G#####
+###K......G########K......G######
+##K......G########K......G#######
+#K......G########K......G########
+#......................G#########
+#.....................G##########
+#B...................G###########
+##B..s..............G############
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################</pre>
+        </div>
+      </article>
+      <article class="room-card" id="room-6">
+        <header class="room-head">
+          <h2>房间 06</h2>
+          <div class="room-links">
+            <a href="rooms/room-06.svg">精确 SVG</a>
+            <a href="rooms/room-06.grid.svg">网格 SVG</a>
+            <a href="rooms/room-06.txt">ASCII</a>
+          </div>
+        </header>
+        <div class="room-body">
+          <div class="map-col">
+            <a href="rooms/room-06.svg"><img class="map-img" src="rooms/room-06.grid.svg" alt="房间 06 地图像素/矢量图（含 33×33 网格）" loading="lazy"></a>
+            <div class="map-caption">33×33 网格，每格 18×18px，舞台 594×594px；图像由原始 Tile sprite 的 SVG 帧直接拼接，不含拟合。</div>
+          </div>
+          <div class="info-col">
+            <div class="facts">
+              <div class="fact"><span class="k">网格</span><span class="v">33 × 33（行列）· 图块 18 × 18 px</span></div>
+              <div class="fact"><span class="k">有效地形图块数</span><span class="v">640（不含空图块 2）</span></div>
+              <div class="fact"><span class="k">标记位置</span><span class="v"><span class="marker-chip"><b>f</b> (23,6)</span><span class="marker-chip"><b>s</b> (9,6)</span></span></div>
+              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-orig/output-00.01.24.902.png">rooms-orig/output-00.01.24.902.png</a></span></div>
+              
+              <div class="fact"><span class="k">图块代码计数</span><span class="v small">1:608 2:447 3:1 4:4 5:1 6:1 7:1 8:1 9:4 f:1 s:1 10:1 11:1 12:1 13:4 14:2 15:1 16:1 17:3 18:1 19:1 20:1 21:1 22:1</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="ascii-wrap">
+          <div class="ascii-title">ASCII 点阵拟合（33×33，一格一图块；图例见上）</div>
+          <pre class="ascii-map">#################################
+#################################
+####.........................####
+####B.......................G####
+######.....................######
+######.....................######
+######...s.............f...######
+######...#.............#...######
+######B..#B...........G#..G######
+#######..##...........##..#######
+#######..##...........##..#######
+#######..##...........##..#######
+#######..##E.........J##..#######
+#######..##C.........H##..#######
+#######..###B.......G###..#######
+#######..####AD...IF####..#######
+#######..######...######..#######
+#######..######...######..#######
+#######..######...######..#######
+#######..####MN...OP####..#######
+#######..###K.......L###..#######
+#######..##Q.........S##..#######
+#######..##R.........T##..#######
+#######..##...........##..#######
+#######..#K...........O#..#######
+#######..#.............#..#######
+#######...................#######
+######K...................L######
+######.....................######
+#####K.....................O#####
+#####.......................#####
+#################################
+#################################</pre>
+        </div>
+      </article>
+      <article class="room-card" id="room-7">
+        <header class="room-head">
+          <h2>房间 07</h2>
+          <div class="room-links">
+            <a href="rooms/room-07.svg">精确 SVG</a>
+            <a href="rooms/room-07.grid.svg">网格 SVG</a>
+            <a href="rooms/room-07.txt">ASCII</a>
+          </div>
+        </header>
+        <div class="room-body">
+          <div class="map-col">
+            <a href="rooms/room-07.svg"><img class="map-img" src="rooms/room-07.grid.svg" alt="房间 07 地图像素/矢量图（含 33×33 网格）" loading="lazy"></a>
+            <div class="map-caption">33×33 网格，每格 18×18px，舞台 594×594px；图像由原始 Tile sprite 的 SVG 帧直接拼接，不含拟合。</div>
+          </div>
+          <div class="info-col">
+            <div class="facts">
+              <div class="fact"><span class="k">网格</span><span class="v">33 × 33（行列）· 图块 18 × 18 px</span></div>
+              <div class="fact"><span class="k">有效地形图块数</span><span class="v">965（不含空图块 2）</span></div>
+              <div class="fact"><span class="k">标记位置</span><span class="v"><span class="marker-chip"><b>f</b> (30,17)</span><span class="marker-chip"><b>s</b> (2,17)</span></span></div>
+              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-orig/output-00.01.53.560.png">rooms-orig/output-00.01.53.560.png</a></span></div>
+              
+              <div class="fact"><span class="k">图块代码计数</span><span class="v small">1:965 2:122 f:1 s:1</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="ascii-wrap">
+          <div class="ascii-title">ASCII 点阵拟合（33×33，一格一图块；图例见上）</div>
+          <pre class="ascii-map">#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#...............................#
+#...............................#
+#...............................#
+#.s...........................f.#
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################</pre>
+        </div>
+      </article>
+      <article class="room-card" id="room-8">
+        <header class="room-head">
+          <h2>房间 08</h2>
+          <div class="room-links">
+            <a href="rooms/room-08.svg">精确 SVG</a>
+            <a href="rooms/room-08.grid.svg">网格 SVG</a>
+            <a href="rooms/room-08.txt">ASCII</a>
+          </div>
+        </header>
+        <div class="room-body">
+          <div class="map-col">
+            <a href="rooms/room-08.svg"><img class="map-img" src="rooms/room-08.grid.svg" alt="房间 08 地图像素/矢量图（含 33×33 网格）" loading="lazy"></a>
+            <div class="map-caption">33×33 网格，每格 18×18px，舞台 594×594px；图像由原始 Tile sprite 的 SVG 帧直接拼接，不含拟合。</div>
+          </div>
+          <div class="info-col">
+            <div class="facts">
+              <div class="fact"><span class="k">网格</span><span class="v">33 × 33（行列）· 图块 18 × 18 px</span></div>
+              <div class="fact"><span class="k">有效地形图块数</span><span class="v">205（不含空图块 2）</span></div>
+              <div class="fact"><span class="k">标记位置</span><span class="v"><span class="marker-chip"><b>f</b> (8,6)</span><span class="marker-chip"><b>s</b> (18,6)</span></span></div>
+              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-orig/output-00.02.19.693.png">rooms-orig/output-00.02.19.693.png</a></span></div>
+              
+              <div class="fact"><span class="k">图块代码计数</span><span class="v small">1:176 2:882 4:2 9:8 f:1 s:1 13:2 14:8 15:1 19:4 20:1 21:2 22:1</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="ascii-wrap">
+          <div class="ascii-title">ASCII 点阵拟合（33×33，一格一图块；图例见上）</div>
+          <pre class="ascii-map">#...............................#
+#...............................#
+#...............................#
+#...............................#
+#...............................#
+#...............................#
+#.......f.........s.............#
+#......###.......###...#....#...#
+#...............................#
+#...GB..........................#
+#..G##B...................##....#
+#..L##K..........##.......##....#
+#...LK...........##.............#
+#..............................##
+##......#.....................###
+##....................####....###
+###...................####......#
+###.......S#######Q...####......#
+####......T#######R...####......#
+###M...............#...........G#
+###...........................G##
+##Q..S#Q.....................G###
+#Q..........................G####
+#...................##.....G#####
+#...................##....G######
+#.........................L######
+#..........................L#####
+#......................##...L####
+#......................##....L###
+#.............................L##
+#..............................L#
+#...............................#
+#...............................#</pre>
+        </div>
+      </article>
+      <article class="room-card" id="room-9">
+        <header class="room-head">
+          <h2>房间 09</h2>
+          <div class="room-links">
+            <a href="rooms/room-09.svg">精确 SVG</a>
+            <a href="rooms/room-09.grid.svg">网格 SVG</a>
+            <a href="rooms/room-09.txt">ASCII</a>
+          </div>
+        </header>
+        <div class="room-body">
+          <div class="map-col">
+            <a href="rooms/room-09.svg"><img class="map-img" src="rooms/room-09.grid.svg" alt="房间 09 地图像素/矢量图（含 33×33 网格）" loading="lazy"></a>
+            <div class="map-caption">33×33 网格，每格 18×18px，舞台 594×594px；图像由原始 Tile sprite 的 SVG 帧直接拼接，不含拟合。</div>
+          </div>
+          <div class="info-col">
+            <div class="facts">
+              <div class="fact"><span class="k">网格</span><span class="v">33 × 33（行列）· 图块 18 × 18 px</span></div>
+              <div class="fact"><span class="k">有效地形图块数</span><span class="v">191（不含空图块 2）</span></div>
+              <div class="fact"><span class="k">标记位置</span><span class="v"><span class="marker-chip"><b>f</b> (24,9)</span><span class="marker-chip"><b>s</b> (7,9)</span></span></div>
+              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-orig/output-00.02.38.676.png">rooms-orig/output-00.02.38.676.png</a></span></div>
+              
+              <div class="fact"><span class="k">图块代码计数</span><span class="v small">1:187 2:896 f:1 s:1 13:2 14:2</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="ascii-wrap">
+          <div class="ascii-title">ASCII 点阵拟合（33×33，一格一图块；图例见上）</div>
+          <pre class="ascii-map">#...............................#
+#...............................#
+#...............................#
+#...............................#
+#...............................#
+#...............................#
+#...............................#
+#...............................#
+#...............................#
+#......s................f.......#
+#....#########.....#########....#
+#...............................#
+#...............................#
+##.............................##
+###...........................###
+####.........................####
+#######......#######......#######
+#...............................#
+#...............................#
+#...............................#
+#......######.......######......#
+#......######.......######......#
+#......L####K.......L####K......#
+#........##...........##........#
+#........##...........##........#
+#........##...........##........#
+#........##...........##........#
+#........##...........##........#
+#........##...........##........#
+#........##...........##........#
+#........##...........##........#
+#........##...........##........#
+#........##...........##........#</pre>
+        </div>
+      </article>
+      <article class="room-card" id="room-10">
+        <header class="room-head">
+          <h2>房间 10</h2>
+          <div class="room-links">
+            <a href="rooms/room-10.svg">精确 SVG</a>
+            <a href="rooms/room-10.grid.svg">网格 SVG</a>
+            <a href="rooms/room-10.txt">ASCII</a>
+          </div>
+        </header>
+        <div class="room-body">
+          <div class="map-col">
+            <a href="rooms/room-10.svg"><img class="map-img" src="rooms/room-10.grid.svg" alt="房间 10 地图像素/矢量图（含 33×33 网格）" loading="lazy"></a>
+            <div class="map-caption">33×33 网格，每格 18×18px，舞台 594×594px；图像由原始 Tile sprite 的 SVG 帧直接拼接，不含拟合。</div>
+          </div>
+          <div class="info-col">
+            <div class="facts">
+              <div class="fact"><span class="k">网格</span><span class="v">33 × 33（行列）· 图块 18 × 18 px</span></div>
+              <div class="fact"><span class="k">有效地形图块数</span><span class="v">524（不含空图块 2）</span></div>
+              <div class="fact"><span class="k">标记位置</span><span class="v"><span class="marker-chip"><b>f</b> (18,4)</span><span class="marker-chip"><b>s</b> (14,4)</span></span></div>
+              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-orig/output-00.03.03.384.png">rooms-orig/output-00.03.03.384.png</a></span></div>
+              
+              <div class="fact"><span class="k">图块代码计数</span><span class="v small">1:524 2:563 f:1 s:1</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="ascii-wrap">
+          <div class="ascii-title">ASCII 点阵拟合（33×33，一格一图块；图例见上）</div>
+          <pre class="ascii-map">#################################
+#################################
+#####.......................#####
+#####.......................#####
+#####.........s...f.........#####
+##......#######...#######......##
+##......#######...#######......##
+##......#######...#######......##
+##...######...........######...##
+##...######...........######...##
+##...######...........######...##
+##...###.......###.......###...##
+##...###.......###.......###...##
+##...###.......###.......###...##
+##...###.................###...##
+##.........###.....###.........##
+##.........###.....###.........##
+##.........###.....###.........##
+##...###.................###...##
+##...###.......###.......###...##
+##...###.......###.......###...##
+##...###.......###.......###...##
+##...######...........######...##
+##...######...........######...##
+##...######...........######...##
+##......#######...#######......##
+##......#######...#######......##
+##......#######...#######......##
+#####.......................#####
+#####.......................#####
+#####.......................#####
+#################################
+#################################</pre>
+        </div>
+      </article>
+      <article class="room-card" id="room-11">
+        <header class="room-head">
+          <h2>房间 11</h2>
+          <div class="room-links">
+            <a href="rooms/room-11.svg">精确 SVG</a>
+            <a href="rooms/room-11.grid.svg">网格 SVG</a>
+            <a href="rooms/room-11.txt">ASCII</a>
+          </div>
+        </header>
+        <div class="room-body">
+          <div class="map-col">
+            <a href="rooms/room-11.svg"><img class="map-img" src="rooms/room-11.grid.svg" alt="房间 11 地图像素/矢量图（含 33×33 网格）" loading="lazy"></a>
+            <div class="map-caption">33×33 网格，每格 18×18px，舞台 594×594px；图像由原始 Tile sprite 的 SVG 帧直接拼接，不含拟合。</div>
+          </div>
+          <div class="info-col">
+            <div class="facts">
+              <div class="fact"><span class="k">网格</span><span class="v">33 × 33（行列）· 图块 18 × 18 px</span></div>
+              <div class="fact"><span class="k">有效地形图块数</span><span class="v">721（不含空图块 2）</span></div>
+              <div class="fact"><span class="k">标记位置</span><span class="v"><span class="marker-chip"><b>f</b> (23,9)</span><span class="marker-chip"><b>s</b> (26,9)</span></span></div>
+              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-orig/output-00.03.41.630.png">rooms-orig/output-00.03.41.630.png</a></span></div>
+              
+              <div class="fact"><span class="k">图块代码计数</span><span class="v small">1:721 2:366 f:1 s:1</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="ascii-wrap">
+          <div class="ascii-title">ASCII 点阵拟合（33×33，一格一图块；图例见上）</div>
+          <pre class="ascii-map">#################################
+#################################
+#################################
+#################################
+#################################
+######################......#####
+######################......#####
+#...........................#####
+#...........................#####
+#......................f..s.#####
+#.....................###########
+#.....................###########
+#....############################
+#...............................#
+#...............................#
+#...............................#
+#.........#####.....#####.......#
+#.........#####.....#####.......#
+##########.....#####.....###....#
+##########.....#####.....###....#
+##########......................#
+##########......................#
+##########......................#
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################</pre>
+        </div>
+      </article>
+      <article class="room-card" id="room-12">
+        <header class="room-head">
+          <h2>房间 12</h2>
+          <div class="room-links">
+            <a href="rooms/room-12.svg">精确 SVG</a>
+            <a href="rooms/room-12.grid.svg">网格 SVG</a>
+            <a href="rooms/room-12.txt">ASCII</a>
+          </div>
+        </header>
+        <div class="room-body">
+          <div class="map-col">
+            <a href="rooms/room-12.svg"><img class="map-img" src="rooms/room-12.grid.svg" alt="房间 12 地图像素/矢量图（含 33×33 网格）" loading="lazy"></a>
+            <div class="map-caption">33×33 网格，每格 18×18px，舞台 594×594px；图像由原始 Tile sprite 的 SVG 帧直接拼接，不含拟合。</div>
+          </div>
+          <div class="info-col">
+            <div class="facts">
+              <div class="fact"><span class="k">网格</span><span class="v">33 × 33（行列）· 图块 18 × 18 px</span></div>
+              <div class="fact"><span class="k">有效地形图块数</span><span class="v">1023（不含空图块 2）</span></div>
+              <div class="fact"><span class="k">标记位置</span><span class="v"><span class="marker-chip"><b>r</b> (29,17)</span><span class="marker-chip"><b>s</b> (3,17)</span></span></div>
+              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-orig/output-00.06.13.658.png">rooms-orig/output-00.06.13.658.png</a></span></div>
+              <div class="fact"><span class="k">规范化</span><span class="v">row 17 len 32（不足补 1，多余截断）</span></div>
+              <div class="fact"><span class="k">图块代码计数</span><span class="v small">1:1023 2:64 r:1 s:1</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="ascii-wrap">
+          <div class="ascii-title">ASCII 点阵拟合（33×33，一格一图块；图例见上）</div>
+          <pre class="ascii-map">#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+##....#####################....##
+##.............................##
+##.s.........................r.##
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################
+#################################</pre>
+        </div>
+      </article>
+</section>
+
+<section>
+  <h2 class="sec">五、数据与复现</h2>
+  <div class="card">
+    <dl class="kv">
+      <dt>数据来源</dt><dd><code>Main.as</code> 中的 <code>levels</code> 数组（16 组）；本报告使用索引 0–12。每组 33×33；详见 <code>data/maps.json</code>。</dd>
+      <dt>数据规范化</dt><dd>LEVEL 2 第 9 行少 1 项、第 11–13 行多 1–2 项；LEVEL 12 第 17 行少 1 项。统一按“每行取前 33 列、不足补 1（实心满格）”处理；缺失的末列在对应截图中为白色实心区域，补 1 与截图一致，多出的项被 TileGrid 的行内索引自然忽略。</dd>
+      <dt>SVG 还原</dt><dd><code>rooms/room-XX.svg</code> 仅包含地形图块；<code>rooms/room-XX.grid.svg</code> 是在同一矢量地图上叠加 33×33 网格线。SVG 直接使用原始 Tile 帧的 path 与 transform，不做轮廓拟合、不做视觉描摹。</dd>
+      <dt>ASCII 拟合</dt><dd><code>rooms/room-XX.txt</code>：33 行 × 33 列，每格一个字符；<code>#</code>=代码1，<code>.</code>=代码2，<code>A–U</code>=代码3–23，<code>s/f/r/x</code>=标记。</dd>
+      <dt>附属数据</dt><dd><code>rooms.csv</code>（每格一行，含 raw/code/ascii/shape）、<code>rooms_summary.csv</code>（房间摘要）、<code>flow.json</code>（全部数据）。</dd>
+      <dt>参考截图</dt><dd><code>rooms-orig/</code> 下 13 张截图按文件名排序后依次对应房间 00–12；报告仅作对照链接，没有用截图进行视觉拟合。</dd>
+      <dt>生成</dt><dd>在 OneStepBack 目录执行 <code>python tools/build_flow.py</code>（输入为 <code>data/maps.json</code> 与 <code>data/tiles.json</code>）。</dd>
+    </dl>
+  </div>
+</section>
+
+<footer>OneStepBack / TimeBender2 地图逆向 · 代码精确提取版</footer>
+
+</div>
+</body>
+</html>

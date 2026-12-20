@@ -1,0 +1,343 @@
+{
+  "tile_sprite": "game/decompiled_sprites/DefineSprite_143_Tile",
+  "frames": {
+    "1": {
+      "code": 1,
+      "path": "M603.25 -10.55 L603.25 599.3 -6.6 599.3 -6.6 -10.55 603.25 -10.55",
+      "fill": "#ffffff",
+      "shape_id": 99,
+      "transform": [
+        0.0302,
+        0.0,
+        0.0,
+        0.0302,
+        0.2,
+        0.3
+      ],
+      "frame_svg": "game/decompiled_sprites/DefineSprite_143_Tile/1.svg"
+    },
+    "2": {
+      "code": 2,
+      "path": null,
+      "fill": null,
+      "shape_id": null,
+      "transform": null,
+      "frame_svg": "game/decompiled_sprites/DefineSprite_143_Tile/2.svg"
+    },
+    "3": {
+      "code": 3,
+      "path": "M18.4 18.4 L0.0 18.4 0.0 0.0 18.4 9.0 18.4 18.4",
+      "fill": "#ffffff",
+      "shape_id": 131,
+      "transform": [
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "frame_svg": "game/decompiled_sprites/DefineSprite_143_Tile/3.svg"
+    },
+    "4": {
+      "code": 4,
+      "path": "M0.0 0.0 L9.4 18.4 0.0 18.4 0.0 0.0",
+      "fill": "#ffffff",
+      "shape_id": 132,
+      "transform": [
+        1.9574,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "frame_svg": "game/decompiled_sprites/DefineSprite_143_Tile/4.svg"
+    },
+    "5": {
+      "code": 5,
+      "path": "M18.4 18.4 L0.0 18.4 0.0 0.0 9.4 0.0 18.4 18.4",
+      "fill": "#ffffff",
+      "shape_id": 133,
+      "transform": [
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "frame_svg": "game/decompiled_sprites/DefineSprite_143_Tile/5.svg"
+    },
+    "6": {
+      "code": 6,
+      "path": "M0.0 0.0 L9.4 18.4 0.0 18.4 0.0 0.0",
+      "fill": "#ffffff",
+      "shape_id": 132,
+      "transform": [
+        1.9574,
+        0.0,
+        0.0,
+        0.5109,
+        0.0,
+        9.0
+      ],
+      "frame_svg": "game/decompiled_sprites/DefineSprite_143_Tile/6.svg"
+    },
+    "7": {
+      "code": 7,
+      "path": "M0.0 0.0 L9.4 18.4 0.0 18.4 0.0 0.0",
+      "fill": "#ffffff",
+      "shape_id": 132,
+      "transform": [
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "frame_svg": "game/decompiled_sprites/DefineSprite_143_Tile/7.svg"
+    },
+    "8": {
+      "code": 8,
+      "path": "M0.0 18.4 L0.0 9.0 18.4 0.0 18.4 18.4 0.0 18.4",
+      "fill": "#ffffff",
+      "shape_id": 134,
+      "transform": [
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "frame_svg": "game/decompiled_sprites/DefineSprite_143_Tile/8.svg"
+    },
+    "9": {
+      "code": 9,
+      "path": "M18.4 0.0 L18.4 18.4 9.0 18.4 18.4 0.0",
+      "fill": "#ffffff",
+      "shape_id": 135,
+      "transform": [
+        1.9574,
+        0.0,
+        0.0,
+        1.0,
+        -17.6,
+        0.0
+      ],
+      "frame_svg": "game/decompiled_sprites/DefineSprite_143_Tile/9.svg"
+    },
+    "10": {
+      "code": 10,
+      "path": "M18.4 0.0 L18.4 18.4 0.0 18.4 9.0 0.0 18.4 0.0",
+      "fill": "#ffffff",
+      "shape_id": 136,
+      "transform": [
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "frame_svg": "game/decompiled_sprites/DefineSprite_143_Tile/10.svg"
+    },
+    "11": {
+      "code": 11,
+      "path": "M18.4 0.0 L18.4 18.4 9.0 18.4 18.4 0.0",
+      "fill": "#ffffff",
+      "shape_id": 135,
+      "transform": [
+        1.9574,
+        0.0,
+        0.0,
+        0.5109,
+        -17.6,
+        9.0
+      ],
+      "frame_svg": "game/decompiled_sprites/DefineSprite_143_Tile/11.svg"
+    },
+    "12": {
+      "code": 12,
+      "path": "M18.4 0.0 L18.4 18.4 9.0 18.4 18.4 0.0",
+      "fill": "#ffffff",
+      "shape_id": 135,
+      "transform": [
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "frame_svg": "game/decompiled_sprites/DefineSprite_143_Tile/12.svg"
+    },
+    "13": {
+      "code": 13,
+      "path": "M0.0 18.4 L0.0 0.0 9.4 0.0 0.0 18.4",
+      "fill": "#ffffff",
+      "shape_id": 137,
+      "transform": [
+        1.9574,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "frame_svg": "game/decompiled_sprites/DefineSprite_143_Tile/13.svg"
+    },
+    "14": {
+      "code": 14,
+      "path": "M18.4 18.4 L9.0 0.0 18.4 0.0 18.4 18.4",
+      "fill": "#ffffff",
+      "shape_id": 138,
+      "transform": [
+        1.9574,
+        0.0,
+        0.0,
+        1.0,
+        -17.6,
+        0.0
+      ],
+      "frame_svg": "game/decompiled_sprites/DefineSprite_143_Tile/14.svg"
+    },
+    "15": {
+      "code": 15,
+      "path": "M0.0 18.4 L0.0 0.0 18.4 0.0 18.4 9.4 0.0 18.4",
+      "fill": "#ffffff",
+      "shape_id": 139,
+      "transform": [
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "frame_svg": "game/decompiled_sprites/DefineSprite_143_Tile/15.svg"
+    },
+    "16": {
+      "code": 16,
+      "path": "M0.0 18.4 L0.0 0.0 9.4 0.0 0.0 18.4",
+      "fill": "#ffffff",
+      "shape_id": 137,
+      "transform": [
+        1.9574,
+        0.0,
+        0.0,
+        0.5109,
+        0.0,
+        0.0
+      ],
+      "frame_svg": "game/decompiled_sprites/DefineSprite_143_Tile/16.svg"
+    },
+    "17": {
+      "code": 17,
+      "path": "M18.4 18.4 L9.0 0.0 18.4 0.0 18.4 18.4",
+      "fill": "#ffffff",
+      "shape_id": 138,
+      "transform": [
+        1.9574,
+        0.0,
+        0.0,
+        0.5109,
+        -17.6,
+        0.0
+      ],
+      "frame_svg": "game/decompiled_sprites/DefineSprite_143_Tile/17.svg"
+    },
+    "18": {
+      "code": 18,
+      "path": "M18.4 18.4 L0.0 9.4 0.0 0.0 18.4 0.0 18.4 18.4",
+      "fill": "#ffffff",
+      "shape_id": 140,
+      "transform": [
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "frame_svg": "game/decompiled_sprites/DefineSprite_143_Tile/18.svg"
+    },
+    "19": {
+      "code": 19,
+      "path": "M0.0 0.0 L18.4 0.0 9.4 18.4 0.0 18.4 0.0 0.0",
+      "fill": "#ffffff",
+      "shape_id": 141,
+      "transform": [
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "frame_svg": "game/decompiled_sprites/DefineSprite_143_Tile/19.svg"
+    },
+    "20": {
+      "code": 20,
+      "path": "M0.0 18.4 L0.0 0.0 9.4 0.0 0.0 18.4",
+      "fill": "#ffffff",
+      "shape_id": 137,
+      "transform": [
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "frame_svg": "game/decompiled_sprites/DefineSprite_143_Tile/20.svg"
+    },
+    "21": {
+      "code": 21,
+      "path": "M18.4 0.0 L18.4 18.4 9.0 18.4 0.0 0.0 18.4 0.0",
+      "fill": "#ffffff",
+      "shape_id": 142,
+      "transform": [
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "frame_svg": "game/decompiled_sprites/DefineSprite_143_Tile/21.svg"
+    },
+    "22": {
+      "code": 22,
+      "path": "M18.4 18.4 L9.0 0.0 18.4 0.0 18.4 18.4",
+      "fill": "#ffffff",
+      "shape_id": 138,
+      "transform": [
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "frame_svg": "game/decompiled_sprites/DefineSprite_143_Tile/22.svg"
+    },
+    "23": {
+      "code": 23,
+      "path": "M603.25 -10.55 L603.25 599.3 -6.6 599.3 -6.6 -10.55 603.25 -10.55",
+      "fill": "#ffffff",
+      "shape_id": 99,
+      "transform": [
+        0.0302,
+        0.0,
+        0.0,
+        0.0154,
+        0.2,
+        9.15
+      ],
+      "frame_svg": "game/decompiled_sprites/DefineSprite_143_Tile/23.svg"
+    }
+  }
+}
