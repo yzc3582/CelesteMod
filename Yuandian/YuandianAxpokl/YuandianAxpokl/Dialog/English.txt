@@ -33,13 +33,19 @@ yzc3582_YuandianAxpokl_axpoklYdOsb_05_B= avoiding mistakes{n}i remember all too 
 yzc3582_YuandianAxpokl_axpoklYdOsb_06_B= time{n}is the enemy
 yzc3582_YuandianAxpokl_axpoklYdOsb_07_B= i know that fame and fortune{n}are part of who i am
 yzc3582_YuandianAxpokl_axpoklYdOsb_08_B= these fractions of my past{n}have already passed me by
-yzc3582_YuandianAxpokl_axpoklYdOsb_09_B= why is it that regrets{n}are the only things on my mind{n}and dreams{n}i never have anymore
+yzc3582_YuandianAxpokl_axpoklYdOsb_09_B=
+why is it that regrets{n}are the only things on my mind{1}
+
+and dreams{n}i never have anymore{1}
 yzc3582_YuandianAxpokl_axpoklYdOsb_10_B= bad memories{n}cloud my judgement{n}success or failure{n}is all important
 yzc3582_YuandianAxpokl_axpoklYdOsb_11_B= self-reflection{n}avoidable
 yzc3582_YuandianAxpokl_axpoklYdOsb_12_B= though inevitably, turning back at this point was not{n}avoidable
 yzc3582_YuandianAxpokl_axpoklYdOsb_13_B= self-reflection{n}is all important
 yzc3582_YuandianAxpokl_axpoklYdOsb_14_B= success or failure{n}cloud my judgement
-yzc3582_YuandianAxpokl_axpoklYdOsb_15_B= bad memories{n}i never have anymore{n}and dreams{n}are the only things on my mind
+yzc3582_YuandianAxpokl_axpoklYdOsb_15_B=
+bad memories{n}i never have anymore{1}
+
+and dreams{n}are the only things on my mind{1}
 yzc3582_YuandianAxpokl_axpoklYdOsb_16_B= why is it that regrets{n}have already passed me by
 yzc3582_YuandianAxpokl_axpoklYdOsb_17_B= these fractions of my past{n}are part of who i am
 yzc3582_YuandianAxpokl_axpoklYdOsb_18_B= i know that fame and fortune{n}is the enemy
@@ -47,4 +53,4 @@ yzc3582_YuandianAxpokl_axpoklYdOsb_19_B= time{n}i remember all too well
 yzc3582_YuandianAxpokl_axpoklYdOsb_20_B= avoiding mistakes{n}keeps leading me in circles
 yzc3582_YuandianAxpokl_axpoklYdOsb_21_B= running away from myself{n}will not solve anything
 yzc3582_YuandianAxpokl_axpoklYdOsb_22_B= and turning back now{n}i see the goal before me
-yzc3582_YuandianAxpokl_axpoklYdOsb_23_B= {!}{big}{#00FFFF}I beg to differ{#}{/big}{/!}{n}when people say you can't escape your past{n}You can... {!}{big}{#FFCC00}I just won't{#}{/big}{/!}
+yzc3582_YuandianAxpokl_axpoklYdOsb_23_B= {!}{big}{#00FFFF}I beg to differ{#}{/big}{/!}{1}{n}when people say you can't escape your past{1}{n}You can... {1}{!}{big}{#FFCC00}I just won't{#}{/big}{/!}
