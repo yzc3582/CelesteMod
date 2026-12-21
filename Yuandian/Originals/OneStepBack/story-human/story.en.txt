@@ -1,5 +1,5 @@
 when people say you can't escape your past
-I beg to differ
+{big}{#00FFFF}I beg to differ{#}{/big}
 
 i see the goal before me
 
@@ -69,7 +69,7 @@ will not solve anything
 and turning back now
 i see the goal before me
 
-I beg to differ
+{big}{#00FFFF}I beg to differ{#}{/big}
 when people say you can't escape your past
-You can... {I just won't}(黄色)
+You can... {big}{#FFCC00}I just won't{#}{/big}
 fin
