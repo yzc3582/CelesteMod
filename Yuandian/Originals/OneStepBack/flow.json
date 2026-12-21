@@ -347,6 +347,75 @@
     "r": "r",
     "ff": "x"
   },
+  "timing": {
+    "framerate": 30,
+    "unit": "movement frame",
+    "mwait": 70,
+    "mwait_seconds": 2.3333333333333335,
+    "spawn_actual_frames": 71,
+    "spawn_actual_seconds": 2.3666666666666667,
+    "spawn_condition": "this.wait > this.mwait",
+    "spawn_note": "wait 仅在 level != 0 && level != mlevel 时随移动帧 +1；当 wait > mwait 时生成 CharMirror 并把 wait 置 0。房间 0 和 12 不累计 wait，不出人；其余房间正/倒走均按此周期。",
+    "levelTimes_by_room": {
+      "0": [
+        1,
+        0.03333333333333333
+      ],
+      "1": [
+        20,
+        0.6666666666666666
+      ],
+      "2": [
+        20,
+        0.6666666666666666
+      ],
+      "3": [
+        120,
+        4.0
+      ],
+      "4": [
+        220,
+        7.333333333333333
+      ],
+      "5": [
+        430,
+        14.333333333333334
+      ],
+      "6": [
+        390,
+        13.0
+      ],
+      "7": [
+        300,
+        10.0
+      ],
+      "8": [
+        300,
+        10.0
+      ],
+      "9": [
+        450,
+        15.0
+      ],
+      "10": [
+        600,
+        20.0
+      ],
+      "11": [
+        600,
+        20.0
+      ],
+      "12": [
+        30,
+        1.0
+      ]
+    },
+    "door_note": "正走时 n 随移动帧 +1；door 帧 = floor(100*n/levelTimes[level])，到 100 即开。level != 0 && level != mlevel 才累计 n；房间 0 强制 door.gotoAndStop(100)，房间 12 的 door 在 removeStuff 中移除。倒走时 door 帧由 caughtM/totalM 驱动，不使用 levelTimes。",
+    "special_rooms": {
+      "0": "正走门固定为 100 帧，不按 levelTimes[0] 计时",
+      "12": "mlevel：门被移除，levelTimes[12] 不用于计时"
+    }
+  },
   "levels": [
     {
       "room": 0,
@@ -405,6 +474,10 @@
         33
       ],
       "terrain_cells": 695,
+      "door_open_frames": 1,
+      "door_open_seconds": 0.03333333333333333,
+      "door_open_uses_levelTimes": false,
+      "door_open_note": "正走门固定为 100 帧，不按 levelTimes[0] 计时",
       "counts": {
         "1": 693,
         "2": 392,
@@ -1668,6 +1741,10 @@
         33
       ],
       "terrain_cells": 965,
+      "door_open_frames": 20,
+      "door_open_seconds": 0.6666666666666666,
+      "door_open_uses_levelTimes": true,
+      "door_open_note": null,
       "counts": {
         "1": 965,
         "2": 122,
@@ -2929,6 +3006,10 @@
         33
       ],
       "terrain_cells": 949,
+      "door_open_frames": 20,
+      "door_open_seconds": 0.6666666666666666,
+      "door_open_uses_levelTimes": true,
+      "door_open_note": null,
       "counts": {
         "1": 933,
         "2": 138,
@@ -4192,6 +4273,10 @@
         33
       ],
       "terrain_cells": 701,
+      "door_open_frames": 120,
+      "door_open_seconds": 4.0,
+      "door_open_uses_levelTimes": true,
+      "door_open_note": null,
       "counts": {
         "1": 687,
         "2": 386,
@@ -5457,6 +5542,10 @@
         33
       ],
       "terrain_cells": 792,
+      "door_open_frames": 220,
+      "door_open_seconds": 7.333333333333333,
+      "door_open_uses_levelTimes": true,
+      "door_open_note": null,
       "counts": {
         "1": 752,
         "2": 295,
@@ -6722,6 +6811,10 @@
         33
       ],
       "terrain_cells": 835,
+      "door_open_frames": 430,
+      "door_open_seconds": 14.333333333333334,
+      "door_open_uses_levelTimes": true,
+      "door_open_note": null,
       "counts": {
         "1": 791,
         "2": 252,
@@ -7987,6 +8080,10 @@
         33
       ],
       "terrain_cells": 640,
+      "door_open_frames": 390,
+      "door_open_seconds": 13.0,
+      "door_open_uses_levelTimes": true,
+      "door_open_note": null,
       "counts": {
         "1": 608,
         "2": 447,
@@ -9268,6 +9365,10 @@
         33
       ],
       "terrain_cells": 965,
+      "door_open_frames": 300,
+      "door_open_seconds": 10.0,
+      "door_open_uses_levelTimes": true,
+      "door_open_note": null,
       "counts": {
         "1": 965,
         "2": 122,
@@ -10529,6 +10630,10 @@
         33
       ],
       "terrain_cells": 205,
+      "door_open_frames": 300,
+      "door_open_seconds": 10.0,
+      "door_open_uses_levelTimes": true,
+      "door_open_note": null,
       "counts": {
         "1": 176,
         "2": 882,
@@ -11799,6 +11904,10 @@
         33
       ],
       "terrain_cells": 191,
+      "door_open_frames": 450,
+      "door_open_seconds": 15.0,
+      "door_open_uses_levelTimes": true,
+      "door_open_note": null,
       "counts": {
         "1": 187,
         "2": 896,
@@ -13062,6 +13171,10 @@
         33
       ],
       "terrain_cells": 524,
+      "door_open_frames": 600,
+      "door_open_seconds": 20.0,
+      "door_open_uses_levelTimes": true,
+      "door_open_note": null,
       "counts": {
         "1": 524,
         "2": 563,
@@ -14323,6 +14436,10 @@
         33
       ],
       "terrain_cells": 721,
+      "door_open_frames": 600,
+      "door_open_seconds": 20.0,
+      "door_open_uses_levelTimes": true,
+      "door_open_note": null,
       "counts": {
         "1": 721,
         "2": 366,
@@ -15584,6 +15701,10 @@
         33
       ],
       "terrain_cells": 1023,
+      "door_open_frames": 30,
+      "door_open_seconds": 1.0,
+      "door_open_uses_levelTimes": false,
+      "door_open_note": "mlevel：门被移除，levelTimes[12] 不用于计时",
       "counts": {
         "1": 1023,
         "2": 64,

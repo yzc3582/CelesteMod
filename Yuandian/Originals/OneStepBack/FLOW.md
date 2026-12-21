@@ -38,6 +38,27 @@
 
 > 预览小图与 Tile 帧 transform 见 `flow.html` 第二节。
 
+## 时长（移动帧 / 对应时间）
+
+- 出人（CharMirror）：`mwait = 70` 移动帧 ≈ 2.333 秒，全游戏相同；代码判定 `wait > mwait`，严格按帧计相邻出人间隔为 **71 移动帧 ≈ 2.367 秒**（30 fps 连续移动）。房间 0、12 不累计 `wait`、不出人；其余房间正/倒走均使用同一周期。
+- 正走开门时长来自 `levelTimes`；倒走时 door 帧由 `caughtM / totalM` 驱动，不使用 `levelTimes`。
+
+| 房间 | levelTimes（移动帧） | 对应时间（30 fps） | 说明 |
+|---:|---:|---:|---|
+| 00 | 1 | 0.033 s | 正走门固定为 100 帧，不按 levelTimes[0] 计时 |
+| 01 | 20 | 0.667 s | 正走开门（door 帧 0→100） |
+| 02 | 20 | 0.667 s | 正走开门（door 帧 0→100） |
+| 03 | 120 | 4.000 s | 正走开门（door 帧 0→100） |
+| 04 | 220 | 7.333 s | 正走开门（door 帧 0→100） |
+| 05 | 430 | 14.333 s | 正走开门（door 帧 0→100） |
+| 06 | 390 | 13.000 s | 正走开门（door 帧 0→100） |
+| 07 | 300 | 10.000 s | 正走开门（door 帧 0→100） |
+| 08 | 300 | 10.000 s | 正走开门（door 帧 0→100） |
+| 09 | 450 | 15.000 s | 正走开门（door 帧 0→100） |
+| 10 | 600 | 20.000 s | 正走开门（door 帧 0→100） |
+| 11 | 600 | 20.000 s | 正走开门（door 帧 0→100） |
+| 12 | 30 | 1.000 s | mlevel：门被移除，levelTimes[12] 不用于计时 |
+
 ## 房间列表
 
 | 房间 | 参考截图 | SVG | 网格 SVG | ASCII | 有效地形格数 |
@@ -65,6 +86,7 @@
 - 精确 SVG：[rooms/room-00.svg](rooms/room-00.svg)
 - 带网格 SVG：[rooms/room-00.grid.svg](rooms/room-00.grid.svg)
 - 参考截图：[rooms-orig/output-00.00.02.259.png](rooms-orig/output-00.00.02.259.png)
+- 开门时长（正走 levelTimes）：1 移动帧 ≈ 0.033 秒（正走门固定为 100 帧，不按 levelTimes[0] 计时）
 - 标记坐标：f: (30,24); s: (2,30)
 
 ```text
@@ -110,6 +132,7 @@
 - 精确 SVG：[rooms/room-01.svg](rooms/room-01.svg)
 - 带网格 SVG：[rooms/room-01.grid.svg](rooms/room-01.grid.svg)
 - 参考截图：[rooms-orig/output-00.00.13.772.png](rooms-orig/output-00.00.13.772.png)
+- 开门时长（正走 levelTimes）：20 移动帧 ≈ 0.667 秒
 - 标记坐标：f: (30,17); s: (2,17)
 
 ```text
@@ -155,6 +178,7 @@
 - 精确 SVG：[rooms/room-02.svg](rooms/room-02.svg)
 - 带网格 SVG：[rooms/room-02.grid.svg](rooms/room-02.grid.svg)
 - 参考截图：[rooms-orig/output-00.00.19.681.png](rooms-orig/output-00.00.19.681.png)
+- 开门时长（正走 levelTimes）：20 移动帧 ≈ 0.667 秒
 - 标记坐标：f: (2,9); s: (30,17)
 
 ```text
@@ -200,6 +224,7 @@
 - 精确 SVG：[rooms/room-03.svg](rooms/room-03.svg)
 - 带网格 SVG：[rooms/room-03.grid.svg](rooms/room-03.grid.svg)
 - 参考截图：[rooms-orig/output-00.00.26.659.png](rooms-orig/output-00.00.26.659.png)
+- 开门时长（正走 levelTimes）：120 移动帧 ≈ 4.000 秒
 - 标记坐标：f: (28,8); s: (4,29)
 
 ```text
@@ -245,6 +270,7 @@
 - 精确 SVG：[rooms/room-04.svg](rooms/room-04.svg)
 - 带网格 SVG：[rooms/room-04.grid.svg](rooms/room-04.grid.svg)
 - 参考截图：[rooms-orig/output-00.00.42.535.png](rooms-orig/output-00.00.42.535.png)
+- 开门时长（正走 levelTimes）：220 移动帧 ≈ 7.333 秒
 - 标记坐标：f: (23,12); s: (10,26)
 
 ```text
@@ -290,6 +316,7 @@
 - 精确 SVG：[rooms/room-05.svg](rooms/room-05.svg)
 - 带网格 SVG：[rooms/room-05.grid.svg](rooms/room-05.grid.svg)
 - 参考截图：[rooms-orig/output-00.00.56.543.png](rooms-orig/output-00.00.56.543.png)
+- 开门时长（正走 levelTimes）：430 移动帧 ≈ 14.333 秒
 - 标记坐标：f: (20,13); s: (5,25)
 
 ```text
@@ -335,6 +362,7 @@
 - 精确 SVG：[rooms/room-06.svg](rooms/room-06.svg)
 - 带网格 SVG：[rooms/room-06.grid.svg](rooms/room-06.grid.svg)
 - 参考截图：[rooms-orig/output-00.01.24.902.png](rooms-orig/output-00.01.24.902.png)
+- 开门时长（正走 levelTimes）：390 移动帧 ≈ 13.000 秒
 - 标记坐标：f: (23,6); s: (9,6)
 
 ```text
@@ -380,6 +408,7 @@
 - 精确 SVG：[rooms/room-07.svg](rooms/room-07.svg)
 - 带网格 SVG：[rooms/room-07.grid.svg](rooms/room-07.grid.svg)
 - 参考截图：[rooms-orig/output-00.01.53.560.png](rooms-orig/output-00.01.53.560.png)
+- 开门时长（正走 levelTimes）：300 移动帧 ≈ 10.000 秒
 - 标记坐标：f: (30,17); s: (2,17)
 
 ```text
@@ -425,6 +454,7 @@
 - 精确 SVG：[rooms/room-08.svg](rooms/room-08.svg)
 - 带网格 SVG：[rooms/room-08.grid.svg](rooms/room-08.grid.svg)
 - 参考截图：[rooms-orig/output-00.02.19.693.png](rooms-orig/output-00.02.19.693.png)
+- 开门时长（正走 levelTimes）：300 移动帧 ≈ 10.000 秒
 - 标记坐标：f: (8,6); s: (18,6)
 
 ```text
@@ -470,6 +500,7 @@
 - 精确 SVG：[rooms/room-09.svg](rooms/room-09.svg)
 - 带网格 SVG：[rooms/room-09.grid.svg](rooms/room-09.grid.svg)
 - 参考截图：[rooms-orig/output-00.02.38.676.png](rooms-orig/output-00.02.38.676.png)
+- 开门时长（正走 levelTimes）：450 移动帧 ≈ 15.000 秒
 - 标记坐标：f: (24,9); s: (7,9)
 
 ```text
@@ -515,6 +546,7 @@
 - 精确 SVG：[rooms/room-10.svg](rooms/room-10.svg)
 - 带网格 SVG：[rooms/room-10.grid.svg](rooms/room-10.grid.svg)
 - 参考截图：[rooms-orig/output-00.03.03.384.png](rooms-orig/output-00.03.03.384.png)
+- 开门时长（正走 levelTimes）：600 移动帧 ≈ 20.000 秒
 - 标记坐标：f: (18,4); s: (14,4)
 
 ```text
@@ -560,6 +592,7 @@
 - 精确 SVG：[rooms/room-11.svg](rooms/room-11.svg)
 - 带网格 SVG：[rooms/room-11.grid.svg](rooms/room-11.grid.svg)
 - 参考截图：[rooms-orig/output-00.03.41.630.png](rooms-orig/output-00.03.41.630.png)
+- 开门时长（正走 levelTimes）：600 移动帧 ≈ 20.000 秒
 - 标记坐标：f: (23,9); s: (26,9)
 
 ```text
@@ -605,6 +638,7 @@
 - 精确 SVG：[rooms/room-12.svg](rooms/room-12.svg)
 - 带网格 SVG：[rooms/room-12.grid.svg](rooms/room-12.grid.svg)
 - 参考截图：[rooms-orig/output-00.06.13.658.png](rooms-orig/output-00.06.13.658.png)
+- 开门时长（正走 levelTimes）：30 移动帧 ≈ 1.000 秒（mlevel：门被移除，levelTimes[12] 不用于计时）
 - 标记坐标：r: (29,17); s: (3,17)
 
 ```text
@@ -647,6 +681,7 @@
 
 - `data/maps.json`：从 `Main.as` 提取的 16 组关卡、规范化后的网格、标记、截图顺序。
 - `data/tiles.json`：Tile sprite 的 1–23 帧 path / transform / shape id。
+- `data/timing.json`：`framerate=30`、`mwait=70`、`levelTimes` 及时间判定说明。
 - `rooms.csv`：每格一行（room,row,col,raw,code,ascii,shape_id,is_marker,marker）。
 - `rooms_summary.csv`：房间摘要。
 - `flow.json`：全部机器可读数据。

@@ -68,7 +68,17 @@ def cell_code(value) -> int:
 def load():
     maps = json.loads((DATA / "maps.json").read_text(encoding="utf-8"))
     tiles = json.loads((DATA / "tiles.json").read_text(encoding="utf-8"))["frames"]
-    return maps, tiles
+    timing = json.loads((DATA / "timing.json").read_text(encoding="utf-8"))
+    return maps, tiles, timing
+
+
+def door_time(timing, n):
+    frames = timing["levelTimes"][n]
+    return frames, frames / timing["framerate"]
+
+
+def door_special_note(timing, n):
+    return timing.get("notes", {}).get("special_rooms", {}).get(str(n))
 
 
 def ascii_grid(grid):
@@ -188,7 +198,7 @@ def esc(s):
     return html.escape(str(s), quote=True)
 
 
-def build_html(maps, tiles):
+def build_html(maps, tiles, timing):
     levels = [lv for lv in maps["levels"] if lv["used"]]
     # tile legend
     tile_cards = []
@@ -218,6 +228,18 @@ def build_html(maps, tiles):
             f'<td><code>{esc(lv.get("screenshot") or "")}</code></td>'
             f'<td class="num">{terrain}</td>'
             f'<td class="small">{esc(" ".join(markers))}</td></tr>'
+        )
+    fps = timing["framerate"]
+    mwait = timing["mwait"]
+    actual_spawn = timing.get("spawn_actual_frames", mwait + 1)
+    timing_rows = []
+    for lv in levels:
+        n = lv["level"]
+        frames, seconds = door_time(timing, n)
+        note = door_special_note(timing, n) or "正走开门（door 帧 0→100）"
+        timing_rows.append(
+            f'<tr><td class="num">{n:02d}</td><td class="num">{frames}</td>'
+            f'<td class="num">{seconds:.3f} s</td><td>{esc(note)}</td></tr>'
         )
     room_cards = []
     for lv in levels:
@@ -249,6 +271,9 @@ def build_html(maps, tiles):
             if screenshot
             else "—"
         )
+        door_frames, door_seconds = door_time(timing, n)
+        door_note = door_special_note(timing, n)
+        door_note_html = f"（{esc(door_note)}）" if door_note else ""
         room_cards.append(
             f"""
       <article class="room-card" id="room-{n}">
@@ -270,6 +295,7 @@ def build_html(maps, tiles):
               <div class="fact"><span class="k">网格</span><span class="v">{len(grid[0])} × {len(grid)}（行列）· 图块 18 × 18 px</span></div>
               <div class="fact"><span class="k">有效地形图块数</span><span class="v">{terrain}（不含空图块 2）</span></div>
               <div class="fact"><span class="k">标记位置</span><span class="v">{''.join(markers) if markers else '—'}</span></div>
+              <div class="fact"><span class="k">开门时长（正走 levelTimes）</span><span class="v">{door_frames} 移动帧 ≈ {door_seconds:.3f} s{door_note_html}</span></div>
               <div class="fact"><span class="k">原始截图</span><span class="v">{shot_link}</span></div>
               {anomaly_html}
               <div class="fact"><span class="k">图块代码计数</span><span class="v small">{esc(count_text)}</span></div>
@@ -410,7 +436,23 @@ footer {{ margin-top:42px; color:var(--muted); font-size:12px; text-align:center
 </section>
 
 <section>
-  <h2 class="sec">三、房间列表</h2>
+  <h2 class="sec">三、时长（移动帧 / 对应时间）</h2>
+  <div class="note">
+    <b>出人（CharMirror / 镜像）</b>：<code>mwait = {mwait}</code> 移动帧 ≈ {mwait / fps:.3f} 秒，全游戏相同。代码中的触发判定是 <code>wait &gt; mwait</code>，因此严格按帧计，相邻两次出人的间隔是 <b>{actual_spawn} 移动帧 ≈ {actual_spawn / fps:.3f} 秒</b>（按 {fps} fps 连续移动换算）。<br>
+    房间 0 和 12 不累计 <code>wait</code>，不出人；其余房间正走、倒走都使用同一个出人周期。
+  </div>
+  <h3>正走开门时长（levelTimes）</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>房间</th><th>levelTimes（移动帧）</th><th>对应时间（{fps} fps）</th><th>说明</th></tr></thead>
+      <tbody>{''.join(timing_rows)}</tbody>
+    </table>
+  </div>
+  <p class="muted" style="margin-top:8px">“对应时间”按 SWF 头部帧率 {fps} fps、连续移动换算（1 移动帧 = 1/{fps} 秒）。开门数值来自 <code>levelTimes</code>，用于正走时 door 的开启；倒走时 door 帧由 <code>caughtM / totalM</code>（已吃掉的镜像比例）驱动，不使用 <code>levelTimes</code>。房间 0 与 12 是特殊房间，见上表。</p>
+</section>
+
+<section>
+  <h2 class="sec">四、房间列表</h2>
   <div class="table-wrap">
     <table>
       <thead><tr><th>房间</th><th>文件</th><th>参考截图（rooms-orig）</th><th>有效地形格数</th><th>标记坐标</th></tr></thead>
@@ -421,12 +463,12 @@ footer {{ margin-top:42px; color:var(--muted); font-size:12px; text-align:center
 </section>
 
 <section>
-  <h2 class="sec">四、每个房间</h2>
+  <h2 class="sec">五、每个房间</h2>
   {''.join(room_cards)}
 </section>
 
 <section>
-  <h2 class="sec">五、数据与复现</h2>
+  <h2 class="sec">六、数据与复现</h2>
   <div class="card">
     <dl class="kv">
       <dt>数据来源</dt><dd><code>Main.as</code> 中的 <code>levels</code> 数组（16 组）；本报告使用索引 0–12。每组 33×33；详见 <code>data/maps.json</code>。</dd>
@@ -434,8 +476,9 @@ footer {{ margin-top:42px; color:var(--muted); font-size:12px; text-align:center
       <dt>SVG 还原</dt><dd><code>rooms/room-XX.svg</code> 仅包含地形图块；<code>rooms/room-XX.grid.svg</code> 是在同一矢量地图上叠加 33×33 网格线。SVG 直接使用原始 Tile 帧的 path 与 transform，不做轮廓拟合、不做视觉描摹。</dd>
       <dt>ASCII 拟合</dt><dd><code>rooms/room-XX.txt</code>：33 行 × 33 列，每格一个字符；<code>#</code>=代码1，<code>.</code>=代码2，<code>A–U</code>=代码3–23，<code>s/f/r/x</code>=标记。</dd>
       <dt>附属数据</dt><dd><code>rooms.csv</code>（每格一行，含 raw/code/ascii/shape）、<code>rooms_summary.csv</code>（房间摘要）、<code>flow.json</code>（全部数据）。</dd>
+      <dt>时长数据</dt><dd><code>data/timing.json</code>：<code>framerate=30</code>、<code>mwait=70</code>、<code>levelTimes</code> 以及 <code>wait &gt; mwait</code> 等说明；报告只展示流程使用的房间 0–12。</dd>
       <dt>参考截图</dt><dd><code>rooms-orig/</code> 下 13 张截图按文件名排序后依次对应房间 00–12；报告仅作对照链接，没有用截图进行视觉拟合。</dd>
-      <dt>生成</dt><dd>在 OneStepBack 目录执行 <code>python tools/build_flow.py</code>（输入为 <code>data/maps.json</code> 与 <code>data/tiles.json</code>）。</dd>
+      <dt>生成</dt><dd>在 OneStepBack 目录执行 <code>python tools/build_flow.py</code>（输入为 <code>data/maps.json</code>、<code>data/tiles.json</code> 与 <code>data/timing.json</code>）。</dd>
     </dl>
   </div>
 </section>
@@ -450,7 +493,7 @@ footer {{ margin-top:42px; color:var(--muted); font-size:12px; text-align:center
     )
 
 
-def build_markdown(maps, tiles):
+def build_markdown(maps, tiles, timing):
     lines = []
     a = lines.append
     a("# OneStepBack · 地图逆向报告（文字版）")
@@ -482,6 +525,24 @@ def build_markdown(maps, tiles):
     a("")
     a("> 预览小图与 Tile 帧 transform 见 `flow.html` 第二节。")
     a("")
+    a("## 时长（移动帧 / 对应时间）")
+    a("")
+    fps = timing["framerate"]
+    mwait = timing["mwait"]
+    actual_spawn = timing.get("spawn_actual_frames", mwait + 1)
+    a(f"- 出人（CharMirror）：`mwait = {mwait}` 移动帧 ≈ {mwait / fps:.3f} 秒，全游戏相同；代码判定 `wait > mwait`，严格按帧计相邻出人间隔为 **{actual_spawn} 移动帧 ≈ {actual_spawn / fps:.3f} 秒**（{fps} fps 连续移动）。房间 0、12 不累计 `wait`、不出人；其余房间正/倒走均使用同一周期。")
+    a("- 正走开门时长来自 `levelTimes`；倒走时 door 帧由 `caughtM / totalM` 驱动，不使用 `levelTimes`。")
+    a("")
+    a("| 房间 | levelTimes（移动帧） | 对应时间（30 fps） | 说明 |")
+    a("|---:|---:|---:|---|")
+    for lv in maps["levels"]:
+        if not lv["used"]:
+            continue
+        n = lv["level"]
+        frames, seconds = door_time(timing, n)
+        note = door_special_note(timing, n) or "正走开门（door 帧 0→100）"
+        a(f"| {n:02d} | {frames} | {seconds:.3f} s | {note} |")
+    a("")
     a("## 房间列表")
     a("")
     a("| 房间 | 参考截图 | SVG | 网格 SVG | ASCII | 有效地形格数 |")
@@ -507,6 +568,10 @@ def build_markdown(maps, tiles):
         a(f"- 精确 SVG：[rooms/room-{n:02d}.svg](rooms/room-{n:02d}.svg)")
         a(f"- 带网格 SVG：[rooms/room-{n:02d}.grid.svg](rooms/room-{n:02d}.grid.svg)")
         a(f"- 参考截图：[rooms-orig/{lv.get('screenshot')}](rooms-orig/{lv.get('screenshot')})")
+        door_frames, door_seconds = door_time(timing, n)
+        door_note = door_special_note(timing, n)
+        door_suffix = f"（{door_note}）" if door_note else ""
+        a(f"- 开门时长（正走 levelTimes）：{door_frames} 移动帧 ≈ {door_seconds:.3f} 秒{door_suffix}")
         markers = "; ".join(
             f"{k}: " + ", ".join(f"({p['x']},{p['y']})" for p in arr)
             for k, arr in sorted(lv["markers"].items())
@@ -522,6 +587,7 @@ def build_markdown(maps, tiles):
     a("")
     a("- `data/maps.json`：从 `Main.as` 提取的 16 组关卡、规范化后的网格、标记、截图顺序。")
     a("- `data/tiles.json`：Tile sprite 的 1–23 帧 path / transform / shape id。")
+    a("- `data/timing.json`：`framerate=30`、`mwait=70`、`levelTimes` 及时间判定说明。")
     a("- `rooms.csv`：每格一行（room,row,col,raw,code,ascii,shape_id,is_marker,marker）。")
     a("- `rooms_summary.csv`：房间摘要。")
     a("- `flow.json`：全部机器可读数据。")
@@ -532,9 +598,10 @@ def build_markdown(maps, tiles):
 
 
 def main():
-    maps, tiles = load()
+    maps, tiles, timing = load()
     ROOM_DIR.mkdir(exist_ok=True)
     levels = [lv for lv in maps["levels"] if lv["used"]]
+    fps = timing["framerate"]
 
     # Normalize and persist per-level data
     out_levels = []
@@ -544,6 +611,8 @@ def main():
         ascii_lines = ascii_grid(grid)
         counts = count_values(grid)
         terrain = sum(1 for row in grid for v in row if not isinstance(v, str) and int(v) != 2)
+        open_frames, open_seconds = door_time(timing, n)
+        open_note = door_special_note(timing, n)
         # files
         (ROOM_DIR / f"room-{n:02d}.svg").write_text(make_map_svg(lv, tiles, False), encoding="utf-8")
         (ROOM_DIR / f"room-{n:02d}.grid.svg").write_text(make_map_svg(lv, tiles, True), encoding="utf-8")
@@ -560,6 +629,10 @@ def main():
                 "markers": lv["markers"],
                 "raw_row_lengths": lv["raw_row_lengths"],
                 "terrain_cells": terrain,
+                "door_open_frames": open_frames,
+                "door_open_seconds": open_seconds,
+                "door_open_uses_levelTimes": open_note is None,
+                "door_open_note": open_note,
                 "counts": dict(sorted(counts.items(), key=lambda kv: (len(kv[0]), kv[0]))),
                 "ascii": ascii_lines,
                 "files": {
@@ -605,16 +678,18 @@ def main():
     # summary CSV
     with (OUT / "rooms_summary.csv").open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["room", "screenshot", "rows", "cols", "tile_width", "tile_height", "terrain_cells", "markers", "counts", "svg", "grid_svg", "ascii"])
+        w.writerow(["room", "screenshot", "rows", "cols", "tile_width", "tile_height", "terrain_cells", "door_open_frames", "door_open_seconds", "door_open_uses_levelTimes", "door_open_note", "markers", "counts", "svg", "grid_svg", "ascii"])
         for lv in levels:
             n = lv["level"]
             counts = count_values(lv["grid"])
             terrain = sum(1 for row in lv["grid"] for v in row if not isinstance(v, str) and int(v) != 2)
+            open_frames, open_seconds = door_time(timing, n)
+            open_note = door_special_note(timing, n)
             markers = ";".join(
                 f"{k}:" + ",".join(f"{p['x']},{p['y']}" for p in arr)
                 for k, arr in sorted(lv["markers"].items())
             )
-            w.writerow([n, lv.get("screenshot"), len(lv["grid"]), len(lv["grid"][0]), TILE_W, TILE_H, terrain, markers, json.dumps(dict(sorted(counts.items())), ensure_ascii=False), f"rooms/room-{n:02d}.svg", f"rooms/room-{n:02d}.grid.svg", f"rooms/room-{n:02d}.txt"])
+            w.writerow([n, lv.get("screenshot"), len(lv["grid"]), len(lv["grid"][0]), TILE_W, TILE_H, terrain, open_frames, f"{open_seconds:.3f}", open_note is None, open_note or "", markers, json.dumps(dict(sorted(counts.items())), ensure_ascii=False), f"rooms/room-{n:02d}.svg", f"rooms/room-{n:02d}.grid.svg", f"rooms/room-{n:02d}.txt"])
     # flow json
     flow = {
         "title": "OneStepBack · 地图逆向报告",
@@ -625,12 +700,25 @@ def main():
         "normalization": maps.get("normalization"),
         "tile_character_legend": {str(code): {"char": code_char(code), "shape_id": tiles[str(code)].get("shape_id"), "path": tiles[str(code)].get("path"), "transform": tiles[str(code)].get("transform")} for code in range(1, 24)},
         "marker_characters": MARKER_CHARS,
+        "timing": {
+            "framerate": fps,
+            "unit": "movement frame",
+            "mwait": timing["mwait"],
+            "mwait_seconds": timing["mwait"] / fps,
+            "spawn_actual_frames": timing.get("spawn_actual_frames", timing["mwait"] + 1),
+            "spawn_actual_seconds": timing.get("spawn_actual_frames", timing["mwait"] + 1) / fps,
+            "spawn_condition": timing.get("spawn_condition"),
+            "spawn_note": timing.get("notes", {}).get("spawn"),
+            "levelTimes_by_room": {str(lv["level"]): tuple(door_time(timing, lv["level"])) for lv in levels},
+            "door_note": timing.get("notes", {}).get("door"),
+            "special_rooms": {str(n): door_special_note(timing, n) for n in range(13) if door_special_note(timing, n)},
+        },
         "levels": out_levels,
     }
     (OUT / "flow.json").write_text(json.dumps(flow, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     # HTML / MD
-    (OUT / "flow.html").write_text(build_html(maps, tiles), encoding="utf-8")
-    (OUT / "FLOW.md").write_text(build_markdown(maps, tiles), encoding="utf-8")
+    (OUT / "flow.html").write_text(build_html(maps, tiles, timing), encoding="utf-8")
+    (OUT / "FLOW.md").write_text(build_markdown(maps, tiles, timing), encoding="utf-8")
     print("OK")
     print("rooms:", len(out_levels), "grid:", GRID_COLS, "x", GRID_ROWS)
     for lv in out_levels:

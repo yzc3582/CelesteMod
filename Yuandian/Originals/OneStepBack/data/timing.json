@@ -1,0 +1,37 @@
+{
+  "source": "game/decompiled_scripts/scripts/Main.as",
+  "framerate": 30,
+  "framerate_source": "SWF 头部 FrameRate=30，Main 的 [SWF(... frameRate=\"30\")]",
+  "mwait": 70,
+  "spawn_condition": "this.wait > this.mwait",
+  "spawn_actual_frames": 71,
+  "levelTimes": [
+    1,
+    20,
+    20,
+    120,
+    220,
+    430,
+    390,
+    300,
+    300,
+    450,
+    600,
+    600,
+    30,
+    300,
+    300,
+    300,
+    300,
+    300
+  ],
+  "notes": {
+    "spawn": "wait 仅在 level != 0 && level != mlevel 时随移动帧 +1；当 wait > mwait 时生成 CharMirror 并把 wait 置 0。房间 0 和 12 不累计 wait，不出人；其余房间正/倒走均按此周期。",
+    "door": "正走时 n 随移动帧 +1；door 帧 = floor(100*n/levelTimes[level])，到 100 即开。level != 0 && level != mlevel 才累计 n；房间 0 强制 door.gotoAndStop(100)，房间 12 的 door 在 removeStuff 中移除。倒走时 door 帧由 caughtM/totalM 驱动，不使用 levelTimes。",
+    "unit": "移动帧 = 主角位置发生变化的帧；对应时间按 30 fps 连续移动换算。",
+    "special_rooms": {
+      "0": "正走门固定为 100 帧，不按 levelTimes[0] 计时",
+      "12": "mlevel：门被移除，levelTimes[12] 不用于计时"
+    }
+  }
+}
