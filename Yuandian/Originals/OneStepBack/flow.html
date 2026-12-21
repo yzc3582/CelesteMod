@@ -54,6 +54,8 @@ td.num { text-align:right; font-variant-numeric: tabular-nums; white-space:nowra
 .fact { display:grid; grid-template-columns: 150px minmax(0,1fr); gap:10px; font-size:12px; padding:5px 0; border-bottom:1px dashed #e8eaee; }
 .fact .k { color:var(--muted); }
 .marker-chip { display:inline-block; border:1px solid #d0d7e4; background:#f7f9fc; border-radius:6px; padding:1px 6px; margin:1px 3px 1px 0; }
+.swatches { display:flex; flex-wrap:wrap; gap:3px; }
+.swatch { display:inline-block; width:22px; height:22px; border-radius:4px; border:1px solid rgba(0,0,0,.25); }
 .ascii-wrap { padding:0 18px 18px; }
 .ascii-title { font-size:12px; color:var(--muted); margin:2px 0 6px; }
 .ascii-map { margin:0; padding:12px; background:#f7f8fa; border:1px solid var(--line); border-radius:8px; font-size:13px; line-height:1.15; letter-spacing:0; overflow-x:auto; white-space:pre; }
@@ -74,7 +76,7 @@ footer { margin-top:42px; color:var(--muted); font-size:12px; text-align:center;
 <header class="hero">
   <h1>OneStepBack · 地图逆向报告</h1>
   <p>13 个使用中的关卡地图（level 0–12），从反编译代码的 TileGrid 关卡数组精确还原；SVG 使用原始 Tile sprite 矢量帧直接拼接，并另附 33×33 网格分割与 ASCII 点阵。</p>
-  <p class="meta">来源：<code>game/one-step-back-6525.swf</code> · 反编译：<code>Main.as</code> / <code>Tile.as</code> / <code>TileGrid.as</code> · 参考截图：<code>rooms-orig/</code>（按文件名顺序对应房间 00–12）· 字体：Maple Mono Normal NF CN</p>
+  <p class="meta">来源：<code>game/one-step-back-6525.swf</code> · 反编译：<code>Main.as</code> / <code>Tile.as</code> / <code>TileGrid.as</code> · 参考截图：<code>rooms-human/</code>（按文件名顺序对应房间 00–12）· 字体：Maple Mono Normal NF CN</p>
 </header>
 
 <section>
@@ -129,10 +131,31 @@ footer { margin-top:42px; color:var(--muted); font-size:12px; text-align:center;
 </section>
 
 <section>
-  <h2 class="sec">四、房间列表</h2>
+  <h2 class="sec">四、配色</h2>
+  <h3>文字颜色（DefineText，重点）</h3>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>房间</th><th>文件</th><th>参考截图（rooms-orig）</th><th>有效地形格数</th><th>标记坐标</th></tr></thead>
+      <thead><tr><th>CharacterID</th><th>文字</th><th>色样</th><th>颜色值</th><th>用途</th><th>来源</th></tr></thead>
+      <tbody><tr><td class="num">33</td><td><code>I beg to differ</code></td><td><div class="swatches"><span class="swatch" style="background:#00FFFF" title="#00FFFF"></span></div></td><td><code>#00FFFF</code></td><td>文字 “I beg to differ”</td><td class="small">DefineText CharacterID=33，FFDec 导出 color #00ffff；IntroAnim 第85帧、EndAnim 第6帧引用</td></tr><tr><td class="num">47</td><td><code>I just won&#x27;t</code></td><td><div class="swatches"><span class="swatch" style="background:#FFCC00" title="#FFCC00"></span></div></td><td><code>#FFCC00</code></td><td>文字 “I just won&#x27;t”</td><td class="small">DefineText CharacterID=47，FFDec 导出 color #ffcc00；EndAnim 第142帧引用</td></tr></tbody>
+    </table>
+  </div>
+  <p class="muted" style="margin-top:6px">DefineText(33) 与 DefineText(47) 都是单一段颜色；其余 DefineText 文字颜色不在此次重点范围内。</p>
+  <h3>全部颜色</h3>
+  <p class="muted">以下颜色分成“原游戏 / SWF”（从 SWF 标签、Sprite SVG 和 Main.as 的 ColorTransform/lineStyle 取得）、“文字（DefineText）”与“本报告图示”（SVG 地图、full.svg 标记）三组。色样只是显示近似，十六进制值才是来源值。</p>
+  <div class="table-wrap" style="margin-top:12px">
+    <table>
+      <thead><tr><th>组</th><th>色样</th><th>名称</th><th>颜色值</th><th>来源</th><th>用途</th></tr></thead>
+      <tbody><tr><td class="small">原游戏 / SWF</td><td><div class="swatches"><span class="swatch" style="background:#330099" title="#330099"></span></div></td><td><b>SWF 舞台背景</b></td><td><code>#330099</code></td><td class="small">SetBackgroundColor 标签 / Main.as [SWF backgroundColor=&quot;#330099&quot;]</td><td class="small">SWF 默认底色；实际画面最底层使用 background_27 动画</td></tr><tr><td class="small">原游戏 / SWF</td><td><div class="swatches"><span class="swatch" style="background:#6A6A6A" title="#6A6A6A"></span><span class="swatch" style="background:#9D9D9D" title="#9D9D9D"></span></div></td><td><b>背景动画（灰色帧示例）</b></td><td><code>#6A6A6A → #9D9D9D</code></td><td class="small">DefineSprite_197_TimeBender2_fla.background_27 帧 1/20/40 的线性渐变</td><td class="small">40 帧循环渐变；同 sprite 还有其他色相帧</td></tr><tr><td class="small">原游戏 / SWF</td><td><div class="swatches"><span class="swatch" style="background:#2D5986" title="#2D5986"></span><span class="swatch" style="background:#10A0C5" title="#10A0C5"></span></div></td><td><b>背景动画（蓝色帧示例）</b></td><td><code>#2D5986 → #10A0C5</code></td><td class="small">background_27 帧 2 渐变</td><td class="small">背景动画的蓝青色阶段</td></tr><tr><td class="small">原游戏 / SWF</td><td><div class="swatches"><span class="swatch" style="background:#8A7730" title="#8A7730"></span><span class="swatch" style="background:#D3A475" title="#D3A475"></span></div></td><td><b>背景动画（暖色帧示例）</b></td><td><code>#8A7730 → #D3A475</code></td><td class="small">background_27 帧 25 渐变</td><td class="small">背景动画的暖金色阶段</td></tr><tr><td class="small">原游戏 / SWF</td><td><div class="swatches"><span class="swatch" style="background:#FFFFFF" title="#FFFFFF"></span></div></td><td><b>地图图块</b></td><td><code>#FFFFFF</code></td><td class="small">DefineSprite_143_Tile 帧 1–23 path fill=&quot;#ffffff&quot;</td><td class="small">所有地形/斜坡图块的填充色</td></tr><tr><td class="small">原游戏 / SWF</td><td><div class="swatches"><span class="swatch" style="background:#33FFFF" title="#33FFFF"></span></div></td><td><b>角色（CharTile）</b></td><td><code>#33FFFF</code></td><td class="small">Main.as ColorTransform.color = 3407871 (0x33FFFF)</td><td class="small">给白色 CharTile 图形施加的色调</td></tr><tr><td class="small">原游戏 / SWF</td><td><div class="swatches"><span class="swatch" style="background:#F3CC72" title="#F3CC72"></span></div></td><td><b>镜像 / 倒走色</b></td><td><code>#F3CC72</code></td><td class="small">Main.as ColorTransform.color = 15977586 (0xF3CC72)；倒走 lineStyle(2,15977586,…)</td><td class="small">倒走阶段的 CharMirror/Diamond 色调与轨迹线</td></tr><tr><td class="small">原游戏 / SWF</td><td><div class="swatches"><span class="swatch" style="background:#FFFFFF" title="#FFFFFF"></span></div></td><td><b>正走轨迹</b></td><td><code>#FFFFFF</code></td><td class="small">Main.as lineStyle(2,16777215,…)</td><td class="small">正走阶段的轨迹线/菱形</td></tr><tr><td class="small">原游戏 / SWF</td><td><div class="swatches"><span class="swatch" style="background:#33FFFF" title="#33FFFF"></span><span class="swatch" style="background:#00FFFF" title="#00FFFF"></span></div></td><td><b>Door 精灵（前段）</b></td><td><code>#33FFFF</code></td><td class="small">DefineSprite_15_Door 帧 1–100（#33FFFF；帧100出现 #00FFFF）</td><td class="small">门主体；带黑色透明渐变</td></tr><tr><td class="small">原游戏 / SWF</td><td><div class="swatches"><span class="swatch" style="background:#000000" title="#000000"></span><span class="swatch" style="background:#ECCB46" title="#ECCB46"></span><span class="swatch" style="background:#ECA80B" title="#ECA80B"></span><span class="swatch" style="background:#F4CE35" title="#F4CE35"></span></div></td><td><b>Door 精灵（后段）</b></td><td><code>#ECCB46</code></td><td class="small">DefineSprite_15_Door 帧 101–200</td><td class="small">门后段以 #ECCB46 为主；帧200含暖金渐变 #ECA80B/#ECCB46/#F4CE35</td></tr><tr><td class="small">原游戏 / SWF</td><td><div class="swatches"><span class="swatch" style="background:#FFFFFF" title="#FFFFFF"></span><span class="swatch" style="background:#ECA80B" title="#ECA80B"></span><span class="swatch" style="background:#ECCB46" title="#ECCB46"></span><span class="swatch" style="background:#F4CE35" title="#F4CE35"></span></div></td><td><b>Door2 精灵</b></td><td><code>#FFFFFF</code></td><td class="small">DefineSprite_27_Door2 帧 1–2</td><td class="small">帧1白色；帧2含暖金渐变</td></tr><tr><td class="small">原游戏 / SWF</td><td><div class="swatches"><span class="swatch" style="background:#FFFF00" title="#FFFF00"></span><span class="swatch" style="background:#DDFF55" title="#DDFF55"></span><span class="swatch" style="background:#E6F744" title="#E6F744"></span></div></td><td><b>Star</b></td><td><code>#FFFF00</code></td><td class="small">DefineSprite_65_Star</td><td class="small">星形主体 #FFFF00；放射渐变 #DDFF55→#E6F744</td></tr><tr><td class="small">原游戏 / SWF</td><td><div class="swatches"><span class="swatch" style="background:#FFFFFF" title="#FFFFFF"></span></div></td><td><b>Diamond</b></td><td><code>#FFFFFF</code></td><td class="small">DefineSprite_17_Diamond</td><td class="small">轨迹菱形精灵填充色；倒走时由代码叠加 #F3CC72 色调</td></tr><tr><td class="small">原游戏 / SWF</td><td><div class="swatches"><span class="swatch" style="background:#00FFFF" title="#00FFFF"></span></div></td><td><b>Particle</b></td><td><code>#00FFFF</code></td><td class="small">DefineSprite_4_Particle</td><td class="small">移动粒子</td></tr><tr><td class="small">原游戏 / SWF</td><td><div class="swatches"><span class="swatch" style="background:#FFFFFF" title="#FFFFFF"></span></div></td><td><b>Smoke</b></td><td><code>#FFFFFF</code></td><td class="small">DefineSprite_2_Smoke</td><td class="small">烟雾粒子</td></tr><tr><td class="small">文字（DefineText）</td><td><div class="swatches"><span class="swatch" style="background:#00FFFF" title="#00FFFF"></span></div></td><td><b>DefineText(33)</b></td><td><code>#00FFFF</code></td><td class="small">DefineText CharacterID=33，FFDec 导出 color #00ffff；IntroAnim 第85帧、EndAnim 第6帧引用</td><td class="small">文字 “I beg to differ”</td></tr><tr><td class="small">文字（DefineText）</td><td><div class="swatches"><span class="swatch" style="background:#FFCC00" title="#FFCC00"></span></div></td><td><b>DefineText(47)</b></td><td><code>#FFCC00</code></td><td class="small">DefineText CharacterID=47，FFDec 导出 color #ffcc00；EndAnim 第142帧引用</td><td class="small">文字 “I just won&#x27;t”</td></tr><tr><td class="small">本报告图示</td><td><div class="swatches"><span class="swatch" style="background:#9D9D9D" title="#9D9D9D"></span></div></td><td><b>SVG 地图背景</b></td><td><code>#9D9D9D</code></td><td class="small">本报告生成器（room-*.svg）</td><td class="small">静态化背景；原游戏背景为 Animated gradient</td></tr><tr><td class="small">本报告图示</td><td><div class="swatches"><span class="swatch" style="background:#FFFFFF" title="#FFFFFF"></span></div></td><td><b>SVG 地形</b></td><td><code>#FFFFFF</code></td><td class="small">原始 Tile 帧 path fill</td><td class="small">精确还原地形</td></tr><tr><td class="small">本报告图示</td><td><div class="swatches"><span class="swatch" style="background:#FF8C00" title="#FF8C00"></span></div></td><td><b>s 标记方块</b></td><td><code>#FF8C00</code></td><td class="small">full.svg 报告约定</td><td class="small">full.svg 中的起点/门标记</td></tr><tr><td class="small">本报告图示</td><td><div class="swatches"><span class="swatch" style="background:#1E88E5" title="#1E88E5"></span></div></td><td><b>f 标记方块</b></td><td><code>#1E88E5</code></td><td class="small">full.svg 报告约定</td><td class="small">full.svg 中的终点/门标记</td></tr><tr><td class="small">本报告图示</td><td><div class="swatches"><span class="swatch" style="background:#8E44AD" title="#8E44AD"></span></div></td><td><b>r 标记方块</b></td><td><code>#8E44AD</code></td><td class="small">full.svg 报告约定</td><td class="small">full.svg 中的星形标记</td></tr><tr><td class="small">本报告图示</td><td><div class="swatches"><span class="swatch" style="background:#E53935" title="#E53935"></span></div></td><td><b>x / ff 标记方块</b></td><td><code>#E53935</code></td><td class="small">full.svg 报告约定（默认红色）</td><td class="small">full.svg 中的 ff 标记</td></tr></tbody>
+    </table>
+  </div>
+  <p class="muted" style="margin-top:8px">说明：<code>ColorTransform.color</code> 的源码十进制数值为角色 <code>3407871</code>（<code>0x33FFFF</code>）、倒走镜像/轨迹 <code>15977586</code>（<code>0xF3CC72</code>）；正走轨迹线 <code>lineStyle(2,16777215,…)</code> = <code>#FFFFFF</code>。background_27 是 40 帧循环渐变，上表只列了灰色、蓝色、暖色三个示例帧。</p>
+</section>
+
+<section>
+  <h2 class="sec">五、房间列表</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>房间</th><th>文件</th><th>参考截图（rooms-human）</th><th>有效地形格数</th><th>标记坐标</th></tr></thead>
       <tbody><tr><td class="num"><a href="#room-0">00</a></td><td><a href="rooms/room-00.svg">SVG</a> · <a href="rooms/room-00.grid.svg">网格 SVG</a> · <a href="rooms/room-00.txt">ASCII</a></td><td><code>output-00.00.02.259.png</code></td><td class="num">695</td><td class="small">f: (30,24) s: (2,30)</td></tr><tr><td class="num"><a href="#room-1">01</a></td><td><a href="rooms/room-01.svg">SVG</a> · <a href="rooms/room-01.grid.svg">网格 SVG</a> · <a href="rooms/room-01.txt">ASCII</a></td><td><code>output-00.00.13.772.png</code></td><td class="num">965</td><td class="small">f: (30,17) s: (2,17)</td></tr><tr><td class="num"><a href="#room-2">02</a></td><td><a href="rooms/room-02.svg">SVG</a> · <a href="rooms/room-02.grid.svg">网格 SVG</a> · <a href="rooms/room-02.txt">ASCII</a></td><td><code>output-00.00.19.681.png</code></td><td class="num">949</td><td class="small">f: (2,9) s: (30,17)</td></tr><tr><td class="num"><a href="#room-3">03</a></td><td><a href="rooms/room-03.svg">SVG</a> · <a href="rooms/room-03.grid.svg">网格 SVG</a> · <a href="rooms/room-03.txt">ASCII</a></td><td><code>output-00.00.26.659.png</code></td><td class="num">701</td><td class="small">f: (28,8) s: (4,29)</td></tr><tr><td class="num"><a href="#room-4">04</a></td><td><a href="rooms/room-04.svg">SVG</a> · <a href="rooms/room-04.grid.svg">网格 SVG</a> · <a href="rooms/room-04.txt">ASCII</a></td><td><code>output-00.00.42.535.png</code></td><td class="num">792</td><td class="small">f: (23,12) s: (10,26)</td></tr><tr><td class="num"><a href="#room-5">05</a></td><td><a href="rooms/room-05.svg">SVG</a> · <a href="rooms/room-05.grid.svg">网格 SVG</a> · <a href="rooms/room-05.txt">ASCII</a></td><td><code>output-00.00.56.543.png</code></td><td class="num">835</td><td class="small">f: (20,13) s: (5,25)</td></tr><tr><td class="num"><a href="#room-6">06</a></td><td><a href="rooms/room-06.svg">SVG</a> · <a href="rooms/room-06.grid.svg">网格 SVG</a> · <a href="rooms/room-06.txt">ASCII</a></td><td><code>output-00.01.24.902.png</code></td><td class="num">640</td><td class="small">f: (23,6) s: (9,6)</td></tr><tr><td class="num"><a href="#room-7">07</a></td><td><a href="rooms/room-07.svg">SVG</a> · <a href="rooms/room-07.grid.svg">网格 SVG</a> · <a href="rooms/room-07.txt">ASCII</a></td><td><code>output-00.01.53.560.png</code></td><td class="num">965</td><td class="small">f: (30,17) s: (2,17)</td></tr><tr><td class="num"><a href="#room-8">08</a></td><td><a href="rooms/room-08.svg">SVG</a> · <a href="rooms/room-08.grid.svg">网格 SVG</a> · <a href="rooms/room-08.txt">ASCII</a></td><td><code>output-00.02.19.693.png</code></td><td class="num">205</td><td class="small">f: (8,6) s: (18,6)</td></tr><tr><td class="num"><a href="#room-9">09</a></td><td><a href="rooms/room-09.svg">SVG</a> · <a href="rooms/room-09.grid.svg">网格 SVG</a> · <a href="rooms/room-09.txt">ASCII</a></td><td><code>output-00.02.38.676.png</code></td><td class="num">191</td><td class="small">f: (24,9) s: (7,9)</td></tr><tr><td class="num"><a href="#room-10">10</a></td><td><a href="rooms/room-10.svg">SVG</a> · <a href="rooms/room-10.grid.svg">网格 SVG</a> · <a href="rooms/room-10.txt">ASCII</a></td><td><code>output-00.03.03.384.png</code></td><td class="num">524</td><td class="small">f: (18,4) s: (14,4)</td></tr><tr><td class="num"><a href="#room-11">11</a></td><td><a href="rooms/room-11.svg">SVG</a> · <a href="rooms/room-11.grid.svg">网格 SVG</a> · <a href="rooms/room-11.txt">ASCII</a></td><td><code>output-00.03.41.630.png</code></td><td class="num">721</td><td class="small">f: (23,9) s: (26,9)</td></tr><tr><td class="num"><a href="#room-12">12</a></td><td><a href="rooms/room-12.svg">SVG</a> · <a href="rooms/room-12.grid.svg">网格 SVG</a> · <a href="rooms/room-12.txt">ASCII</a></td><td><code>output-00.06.13.658.png</code></td><td class="num">1023</td><td class="small">r: (29,17) s: (3,17)</td></tr></tbody>
     </table>
   </div>
@@ -140,7 +163,7 @@ footer { margin-top:42px; color:var(--muted); font-size:12px; text-align:center;
 </section>
 
 <section>
-  <h2 class="sec">五、每个房间</h2>
+  <h2 class="sec">六、每个房间</h2>
   
       <article class="room-card" id="room-0">
         <header class="room-head">
@@ -162,7 +185,7 @@ footer { margin-top:42px; color:var(--muted); font-size:12px; text-align:center;
               <div class="fact"><span class="k">有效地形图块数</span><span class="v">695（不含空图块 2）</span></div>
               <div class="fact"><span class="k">标记位置</span><span class="v"><span class="marker-chip"><b>f</b> (30,24)</span><span class="marker-chip"><b>s</b> (2,30)</span></span></div>
               <div class="fact"><span class="k">开门时长（正走 levelTimes）</span><span class="v">1 移动帧 ≈ 0.033 s（正走门固定为 100 帧，不按 levelTimes[0] 计时）</span></div>
-              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-orig/output-00.00.02.259.png">rooms-orig/output-00.00.02.259.png</a></span></div>
+              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-human/output-00.00.02.259.png">rooms-human/output-00.00.02.259.png</a></span></div>
               
               <div class="fact"><span class="k">图块代码计数</span><span class="v small">1:693 2:392 f:1 s:1 13:1 14:1</span></div>
             </div>
@@ -225,7 +248,7 @@ footer { margin-top:42px; color:var(--muted); font-size:12px; text-align:center;
               <div class="fact"><span class="k">有效地形图块数</span><span class="v">965（不含空图块 2）</span></div>
               <div class="fact"><span class="k">标记位置</span><span class="v"><span class="marker-chip"><b>f</b> (30,17)</span><span class="marker-chip"><b>s</b> (2,17)</span></span></div>
               <div class="fact"><span class="k">开门时长（正走 levelTimes）</span><span class="v">20 移动帧 ≈ 0.667 s</span></div>
-              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-orig/output-00.00.13.772.png">rooms-orig/output-00.00.13.772.png</a></span></div>
+              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-human/output-00.00.13.772.png">rooms-human/output-00.00.13.772.png</a></span></div>
               
               <div class="fact"><span class="k">图块代码计数</span><span class="v small">1:965 2:122 f:1 s:1</span></div>
             </div>
@@ -288,7 +311,7 @@ footer { margin-top:42px; color:var(--muted); font-size:12px; text-align:center;
               <div class="fact"><span class="k">有效地形图块数</span><span class="v">949（不含空图块 2）</span></div>
               <div class="fact"><span class="k">标记位置</span><span class="v"><span class="marker-chip"><b>f</b> (2,9)</span><span class="marker-chip"><b>s</b> (30,17)</span></span></div>
               <div class="fact"><span class="k">开门时长（正走 levelTimes）</span><span class="v">20 移动帧 ≈ 0.667 s</span></div>
-              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-orig/output-00.00.19.681.png">rooms-orig/output-00.00.19.681.png</a></span></div>
+              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-human/output-00.00.19.681.png">rooms-human/output-00.00.19.681.png</a></span></div>
               <div class="fact"><span class="k">规范化</span><span class="v">row 9 len 32; row 11 len 34; row 12 len 35; row 13 len 34（不足补 1，多余截断）</span></div>
               <div class="fact"><span class="k">图块代码计数</span><span class="v small">1:933 2:138 4:8 f:1 s:1 14:8</span></div>
             </div>
@@ -351,7 +374,7 @@ footer { margin-top:42px; color:var(--muted); font-size:12px; text-align:center;
               <div class="fact"><span class="k">有效地形图块数</span><span class="v">701（不含空图块 2）</span></div>
               <div class="fact"><span class="k">标记位置</span><span class="v"><span class="marker-chip"><b>f</b> (28,8)</span><span class="marker-chip"><b>s</b> (4,29)</span></span></div>
               <div class="fact"><span class="k">开门时长（正走 levelTimes）</span><span class="v">120 移动帧 ≈ 4.000 s</span></div>
-              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-orig/output-00.00.26.659.png">rooms-orig/output-00.00.26.659.png</a></span></div>
+              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-human/output-00.00.26.659.png">rooms-human/output-00.00.26.659.png</a></span></div>
               
               <div class="fact"><span class="k">图块代码计数</span><span class="v small">1:687 2:386 4:3 9:3 f:1 s:1 13:4 14:4</span></div>
             </div>
@@ -414,7 +437,7 @@ footer { margin-top:42px; color:var(--muted); font-size:12px; text-align:center;
               <div class="fact"><span class="k">有效地形图块数</span><span class="v">792（不含空图块 2）</span></div>
               <div class="fact"><span class="k">标记位置</span><span class="v"><span class="marker-chip"><b>f</b> (23,12)</span><span class="marker-chip"><b>s</b> (10,26)</span></span></div>
               <div class="fact"><span class="k">开门时长（正走 levelTimes）</span><span class="v">220 移动帧 ≈ 7.333 s</span></div>
-              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-orig/output-00.00.42.535.png">rooms-orig/output-00.00.42.535.png</a></span></div>
+              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-human/output-00.00.42.535.png">rooms-human/output-00.00.42.535.png</a></span></div>
               
               <div class="fact"><span class="k">图块代码计数</span><span class="v small">1:752 2:295 4:10 9:10 f:1 s:1 13:10 14:10</span></div>
             </div>
@@ -477,7 +500,7 @@ footer { margin-top:42px; color:var(--muted); font-size:12px; text-align:center;
               <div class="fact"><span class="k">有效地形图块数</span><span class="v">835（不含空图块 2）</span></div>
               <div class="fact"><span class="k">标记位置</span><span class="v"><span class="marker-chip"><b>f</b> (20,13)</span><span class="marker-chip"><b>s</b> (5,25)</span></span></div>
               <div class="fact"><span class="k">开门时长（正走 levelTimes）</span><span class="v">430 移动帧 ≈ 14.333 s</span></div>
-              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-orig/output-00.00.56.543.png">rooms-orig/output-00.00.56.543.png</a></span></div>
+              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-human/output-00.00.56.543.png">rooms-human/output-00.00.56.543.png</a></span></div>
               
               <div class="fact"><span class="k">图块代码计数</span><span class="v small">1:791 2:252 4:2 9:20 f:1 s:1 13:20 14:2</span></div>
             </div>
@@ -540,7 +563,7 @@ footer { margin-top:42px; color:var(--muted); font-size:12px; text-align:center;
               <div class="fact"><span class="k">有效地形图块数</span><span class="v">640（不含空图块 2）</span></div>
               <div class="fact"><span class="k">标记位置</span><span class="v"><span class="marker-chip"><b>f</b> (23,6)</span><span class="marker-chip"><b>s</b> (9,6)</span></span></div>
               <div class="fact"><span class="k">开门时长（正走 levelTimes）</span><span class="v">390 移动帧 ≈ 13.000 s</span></div>
-              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-orig/output-00.01.24.902.png">rooms-orig/output-00.01.24.902.png</a></span></div>
+              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-human/output-00.01.24.902.png">rooms-human/output-00.01.24.902.png</a></span></div>
               
               <div class="fact"><span class="k">图块代码计数</span><span class="v small">1:608 2:447 3:1 4:4 5:1 6:1 7:1 8:1 9:4 f:1 s:1 10:1 11:1 12:1 13:4 14:2 15:1 16:1 17:3 18:1 19:1 20:1 21:1 22:1</span></div>
             </div>
@@ -603,7 +626,7 @@ footer { margin-top:42px; color:var(--muted); font-size:12px; text-align:center;
               <div class="fact"><span class="k">有效地形图块数</span><span class="v">965（不含空图块 2）</span></div>
               <div class="fact"><span class="k">标记位置</span><span class="v"><span class="marker-chip"><b>f</b> (30,17)</span><span class="marker-chip"><b>s</b> (2,17)</span></span></div>
               <div class="fact"><span class="k">开门时长（正走 levelTimes）</span><span class="v">300 移动帧 ≈ 10.000 s</span></div>
-              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-orig/output-00.01.53.560.png">rooms-orig/output-00.01.53.560.png</a></span></div>
+              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-human/output-00.01.53.560.png">rooms-human/output-00.01.53.560.png</a></span></div>
               
               <div class="fact"><span class="k">图块代码计数</span><span class="v small">1:965 2:122 f:1 s:1</span></div>
             </div>
@@ -666,7 +689,7 @@ footer { margin-top:42px; color:var(--muted); font-size:12px; text-align:center;
               <div class="fact"><span class="k">有效地形图块数</span><span class="v">205（不含空图块 2）</span></div>
               <div class="fact"><span class="k">标记位置</span><span class="v"><span class="marker-chip"><b>f</b> (8,6)</span><span class="marker-chip"><b>s</b> (18,6)</span></span></div>
               <div class="fact"><span class="k">开门时长（正走 levelTimes）</span><span class="v">300 移动帧 ≈ 10.000 s</span></div>
-              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-orig/output-00.02.19.693.png">rooms-orig/output-00.02.19.693.png</a></span></div>
+              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-human/output-00.02.19.693.png">rooms-human/output-00.02.19.693.png</a></span></div>
               
               <div class="fact"><span class="k">图块代码计数</span><span class="v small">1:176 2:882 4:2 9:8 f:1 s:1 13:2 14:8 15:1 19:4 20:1 21:2 22:1</span></div>
             </div>
@@ -729,7 +752,7 @@ footer { margin-top:42px; color:var(--muted); font-size:12px; text-align:center;
               <div class="fact"><span class="k">有效地形图块数</span><span class="v">191（不含空图块 2）</span></div>
               <div class="fact"><span class="k">标记位置</span><span class="v"><span class="marker-chip"><b>f</b> (24,9)</span><span class="marker-chip"><b>s</b> (7,9)</span></span></div>
               <div class="fact"><span class="k">开门时长（正走 levelTimes）</span><span class="v">450 移动帧 ≈ 15.000 s</span></div>
-              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-orig/output-00.02.38.676.png">rooms-orig/output-00.02.38.676.png</a></span></div>
+              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-human/output-00.02.38.676.png">rooms-human/output-00.02.38.676.png</a></span></div>
               
               <div class="fact"><span class="k">图块代码计数</span><span class="v small">1:187 2:896 f:1 s:1 13:2 14:2</span></div>
             </div>
@@ -792,7 +815,7 @@ footer { margin-top:42px; color:var(--muted); font-size:12px; text-align:center;
               <div class="fact"><span class="k">有效地形图块数</span><span class="v">524（不含空图块 2）</span></div>
               <div class="fact"><span class="k">标记位置</span><span class="v"><span class="marker-chip"><b>f</b> (18,4)</span><span class="marker-chip"><b>s</b> (14,4)</span></span></div>
               <div class="fact"><span class="k">开门时长（正走 levelTimes）</span><span class="v">600 移动帧 ≈ 20.000 s</span></div>
-              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-orig/output-00.03.03.384.png">rooms-orig/output-00.03.03.384.png</a></span></div>
+              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-human/output-00.03.03.384.png">rooms-human/output-00.03.03.384.png</a></span></div>
               
               <div class="fact"><span class="k">图块代码计数</span><span class="v small">1:524 2:563 f:1 s:1</span></div>
             </div>
@@ -855,7 +878,7 @@ footer { margin-top:42px; color:var(--muted); font-size:12px; text-align:center;
               <div class="fact"><span class="k">有效地形图块数</span><span class="v">721（不含空图块 2）</span></div>
               <div class="fact"><span class="k">标记位置</span><span class="v"><span class="marker-chip"><b>f</b> (23,9)</span><span class="marker-chip"><b>s</b> (26,9)</span></span></div>
               <div class="fact"><span class="k">开门时长（正走 levelTimes）</span><span class="v">600 移动帧 ≈ 20.000 s</span></div>
-              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-orig/output-00.03.41.630.png">rooms-orig/output-00.03.41.630.png</a></span></div>
+              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-human/output-00.03.41.630.png">rooms-human/output-00.03.41.630.png</a></span></div>
               
               <div class="fact"><span class="k">图块代码计数</span><span class="v small">1:721 2:366 f:1 s:1</span></div>
             </div>
@@ -918,7 +941,7 @@ footer { margin-top:42px; color:var(--muted); font-size:12px; text-align:center;
               <div class="fact"><span class="k">有效地形图块数</span><span class="v">1023（不含空图块 2）</span></div>
               <div class="fact"><span class="k">标记位置</span><span class="v"><span class="marker-chip"><b>r</b> (29,17)</span><span class="marker-chip"><b>s</b> (3,17)</span></span></div>
               <div class="fact"><span class="k">开门时长（正走 levelTimes）</span><span class="v">30 移动帧 ≈ 1.000 s（mlevel：门被移除，levelTimes[12] 不用于计时）</span></div>
-              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-orig/output-00.06.13.658.png">rooms-orig/output-00.06.13.658.png</a></span></div>
+              <div class="fact"><span class="k">原始截图</span><span class="v"><a href="rooms-human/output-00.06.13.658.png">rooms-human/output-00.06.13.658.png</a></span></div>
               <div class="fact"><span class="k">规范化</span><span class="v">row 17 len 32（不足补 1，多余截断）</span></div>
               <div class="fact"><span class="k">图块代码计数</span><span class="v small">1:1023 2:64 r:1 s:1</span></div>
             </div>
@@ -964,7 +987,7 @@ footer { margin-top:42px; color:var(--muted); font-size:12px; text-align:center;
 </section>
 
 <section>
-  <h2 class="sec">六、数据与复现</h2>
+  <h2 class="sec">七、数据与复现</h2>
   <div class="card">
     <dl class="kv">
       <dt>数据来源</dt><dd><code>Main.as</code> 中的 <code>levels</code> 数组（16 组）；本报告使用索引 0–12。每组 33×33；详见 <code>data/maps.json</code>。</dd>
@@ -973,8 +996,9 @@ footer { margin-top:42px; color:var(--muted); font-size:12px; text-align:center;
       <dt>ASCII 拟合</dt><dd><code>rooms/room-XX.txt</code>：33 行 × 33 列，每格一个字符；<code>#</code>=代码1，<code>.</code>=代码2，<code>A–U</code>=代码3–23，<code>s/f/r/x</code>=标记。</dd>
       <dt>附属数据</dt><dd><code>rooms.csv</code>（每格一行，含 raw/code/ascii/shape）、<code>rooms_summary.csv</code>（房间摘要）、<code>flow.json</code>（全部数据）。</dd>
       <dt>时长数据</dt><dd><code>data/timing.json</code>：<code>framerate=30</code>、<code>mwait=70</code>、<code>levelTimes</code> 以及 <code>wait &gt; mwait</code> 等说明；报告只展示流程使用的房间 0–12。</dd>
-      <dt>参考截图</dt><dd><code>rooms-orig/</code> 下 13 张截图按文件名排序后依次对应房间 00–12；报告仅作对照链接，没有用截图进行视觉拟合。</dd>
-      <dt>生成</dt><dd>在 OneStepBack 目录执行 <code>python tools/build_flow.py</code>（输入为 <code>data/maps.json</code>、<code>data/tiles.json</code> 与 <code>data/timing.json</code>）。</dd>
+      <dt>配色数据</dt><dd><code>data/colors.json</code>：原游戏/SWF 颜色（背景、图块、角色、镜像、Door/Door2、Star、Diamond、粒子）与本报告 SVG/full.svg 图示颜色；<code>flow.json</code> 的 <code>palette</code> 字段同步输出。</dd>
+      <dt>参考截图</dt><dd><code>rooms-human/</code> 下 13 张截图按文件名排序后依次对应房间 00–12；报告仅作对照链接，没有用截图进行视觉拟合。</dd>
+      <dt>生成</dt><dd>在 OneStepBack 目录执行 <code>python tools/build_flow.py</code>（输入为 <code>data/maps.json</code>、<code>data/tiles.json</code>、<code>data/timing.json</code> 与 <code>data/colors.json</code>）。</dd>
     </dl>
   </div>
 </section>

@@ -416,6 +416,242 @@
       "12": "mlevel：门被移除，levelTimes[12] 不用于计时"
     }
   },
+  "palette": {
+    "source": "game/one-step-back-6525.swf；Main.as（ColorTransform/lineStyle 颜色整数）；DefineSprite_197、15、27、65、17、4、2 等 SVG 帧的 fill/stop-color",
+    "game": [
+      {
+        "name": "SWF 舞台背景",
+        "hex": "#330099",
+        "swatches": [
+          "#330099"
+        ],
+        "source": "SetBackgroundColor 标签 / Main.as [SWF backgroundColor=\"#330099\"]",
+        "usage": "SWF 默认底色；实际画面最底层使用 background_27 动画"
+      },
+      {
+        "name": "背景动画（灰色帧示例）",
+        "hex": "#6A6A6A → #9D9D9D",
+        "swatches": [
+          "#6A6A6A",
+          "#9D9D9D"
+        ],
+        "source": "DefineSprite_197_TimeBender2_fla.background_27 帧 1/20/40 的线性渐变",
+        "usage": "40 帧循环渐变；同 sprite 还有其他色相帧"
+      },
+      {
+        "name": "背景动画（蓝色帧示例）",
+        "hex": "#2D5986 → #10A0C5",
+        "swatches": [
+          "#2D5986",
+          "#10A0C5"
+        ],
+        "source": "background_27 帧 2 渐变",
+        "usage": "背景动画的蓝青色阶段"
+      },
+      {
+        "name": "背景动画（暖色帧示例）",
+        "hex": "#8A7730 → #D3A475",
+        "swatches": [
+          "#8A7730",
+          "#D3A475"
+        ],
+        "source": "background_27 帧 25 渐变",
+        "usage": "背景动画的暖金色阶段"
+      },
+      {
+        "name": "地图图块",
+        "hex": "#FFFFFF",
+        "swatches": [
+          "#FFFFFF"
+        ],
+        "source": "DefineSprite_143_Tile 帧 1–23 path fill=\"#ffffff\"",
+        "usage": "所有地形/斜坡图块的填充色"
+      },
+      {
+        "name": "角色（CharTile）",
+        "hex": "#33FFFF",
+        "swatches": [
+          "#33FFFF"
+        ],
+        "source": "Main.as ColorTransform.color = 3407871 (0x33FFFF)",
+        "usage": "给白色 CharTile 图形施加的色调"
+      },
+      {
+        "name": "镜像 / 倒走色",
+        "hex": "#F3CC72",
+        "swatches": [
+          "#F3CC72"
+        ],
+        "source": "Main.as ColorTransform.color = 15977586 (0xF3CC72)；倒走 lineStyle(2,15977586,…)",
+        "usage": "倒走阶段的 CharMirror/Diamond 色调与轨迹线"
+      },
+      {
+        "name": "正走轨迹",
+        "hex": "#FFFFFF",
+        "swatches": [
+          "#FFFFFF"
+        ],
+        "source": "Main.as lineStyle(2,16777215,…)",
+        "usage": "正走阶段的轨迹线/菱形"
+      },
+      {
+        "name": "Door 精灵（前段）",
+        "hex": "#33FFFF",
+        "swatches": [
+          "#33FFFF",
+          "#00FFFF"
+        ],
+        "source": "DefineSprite_15_Door 帧 1–100（#33FFFF；帧100出现 #00FFFF）",
+        "usage": "门主体；带黑色透明渐变"
+      },
+      {
+        "name": "Door 精灵（后段）",
+        "hex": "#ECCB46",
+        "swatches": [
+          "#000000",
+          "#ECCB46",
+          "#ECA80B",
+          "#F4CE35"
+        ],
+        "source": "DefineSprite_15_Door 帧 101–200",
+        "usage": "门后段以 #ECCB46 为主；帧200含暖金渐变 #ECA80B/#ECCB46/#F4CE35"
+      },
+      {
+        "name": "Door2 精灵",
+        "hex": "#FFFFFF",
+        "swatches": [
+          "#FFFFFF",
+          "#ECA80B",
+          "#ECCB46",
+          "#F4CE35"
+        ],
+        "source": "DefineSprite_27_Door2 帧 1–2",
+        "usage": "帧1白色；帧2含暖金渐变"
+      },
+      {
+        "name": "Star",
+        "hex": "#FFFF00",
+        "swatches": [
+          "#FFFF00",
+          "#DDFF55",
+          "#E6F744"
+        ],
+        "source": "DefineSprite_65_Star",
+        "usage": "星形主体 #FFFF00；放射渐变 #DDFF55→#E6F744"
+      },
+      {
+        "name": "Diamond",
+        "hex": "#FFFFFF",
+        "swatches": [
+          "#FFFFFF"
+        ],
+        "source": "DefineSprite_17_Diamond",
+        "usage": "轨迹菱形精灵填充色；倒走时由代码叠加 #F3CC72 色调"
+      },
+      {
+        "name": "Particle",
+        "hex": "#00FFFF",
+        "swatches": [
+          "#00FFFF"
+        ],
+        "source": "DefineSprite_4_Particle",
+        "usage": "移动粒子"
+      },
+      {
+        "name": "Smoke",
+        "hex": "#FFFFFF",
+        "swatches": [
+          "#FFFFFF"
+        ],
+        "source": "DefineSprite_2_Smoke",
+        "usage": "烟雾粒子"
+      }
+    ],
+    "text": [
+      {
+        "name": "DefineText(33)",
+        "hex": "#00FFFF",
+        "swatches": [
+          "#00FFFF"
+        ],
+        "char_id": 33,
+        "text": "I beg to differ",
+        "font_id": 29,
+        "height": 580,
+        "source": "DefineText CharacterID=33，FFDec 导出 color #00ffff；IntroAnim 第85帧、EndAnim 第6帧引用",
+        "usage": "文字 “I beg to differ”"
+      },
+      {
+        "name": "DefineText(47)",
+        "hex": "#FFCC00",
+        "swatches": [
+          "#FFCC00"
+        ],
+        "char_id": 47,
+        "text": "I just won't",
+        "font_id": 29,
+        "height": 580,
+        "source": "DefineText CharacterID=47，FFDec 导出 color #ffcc00；EndAnim 第142帧引用",
+        "usage": "文字 “I just won't”"
+      }
+    ],
+    "diagram": [
+      {
+        "name": "SVG 地图背景",
+        "hex": "#9D9D9D",
+        "swatches": [
+          "#9D9D9D"
+        ],
+        "source": "本报告生成器（room-*.svg）",
+        "usage": "静态化背景；原游戏背景为 Animated gradient"
+      },
+      {
+        "name": "SVG 地形",
+        "hex": "#FFFFFF",
+        "swatches": [
+          "#FFFFFF"
+        ],
+        "source": "原始 Tile 帧 path fill",
+        "usage": "精确还原地形"
+      },
+      {
+        "name": "s 标记方块",
+        "hex": "#FF8C00",
+        "swatches": [
+          "#FF8C00"
+        ],
+        "source": "full.svg 报告约定",
+        "usage": "full.svg 中的起点/门标记"
+      },
+      {
+        "name": "f 标记方块",
+        "hex": "#1E88E5",
+        "swatches": [
+          "#1E88E5"
+        ],
+        "source": "full.svg 报告约定",
+        "usage": "full.svg 中的终点/门标记"
+      },
+      {
+        "name": "r 标记方块",
+        "hex": "#8E44AD",
+        "swatches": [
+          "#8E44AD"
+        ],
+        "source": "full.svg 报告约定",
+        "usage": "full.svg 中的星形标记"
+      },
+      {
+        "name": "x / ff 标记方块",
+        "hex": "#E53935",
+        "swatches": [
+          "#E53935"
+        ],
+        "source": "full.svg 报告约定（默认红色）",
+        "usage": "full.svg 中的 ff 标记"
+      }
+    ]
+  },
   "levels": [
     {
       "room": 0,

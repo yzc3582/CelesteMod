@@ -69,7 +69,8 @@ def load():
     maps = json.loads((DATA / "maps.json").read_text(encoding="utf-8"))
     tiles = json.loads((DATA / "tiles.json").read_text(encoding="utf-8"))["frames"]
     timing = json.loads((DATA / "timing.json").read_text(encoding="utf-8"))
-    return maps, tiles, timing
+    colors = json.loads((DATA / "colors.json").read_text(encoding="utf-8"))
+    return maps, tiles, timing, colors
 
 
 def door_time(timing, n):
@@ -198,7 +199,7 @@ def esc(s):
     return html.escape(str(s), quote=True)
 
 
-def build_html(maps, tiles, timing):
+def build_html(maps, tiles, timing, colors):
     levels = [lv for lv in maps["levels"] if lv["used"]]
     # tile legend
     tile_cards = []
@@ -241,6 +242,33 @@ def build_html(maps, tiles, timing):
             f'<tr><td class="num">{n:02d}</td><td class="num">{frames}</td>'
             f'<td class="num">{seconds:.3f} s</td><td>{esc(note)}</td></tr>'
         )
+    palette_rows = []
+    for group_key, group_name in (("game", "原游戏 / SWF"), ("text", "文字（DefineText）"), ("diagram", "本报告图示")):
+        for item in colors.get(group_key, []):
+            swatches = item.get("swatches") or [item["hex"]]
+            sw = "".join(
+                f'<span class="swatch" style="background:{esc(c)}" title="{esc(c)}"></span>'
+                for c in swatches
+            )
+            palette_rows.append(
+                f'<tr><td class="small">{esc(group_name)}</td><td><div class="swatches">{sw}</div></td>'
+                f'<td><b>{esc(item["name"])}</b></td><td><code>{esc(item["hex"])}</code></td>'
+                f'<td class="small">{esc(item.get("source", ""))}</td>'
+                f'<td class="small">{esc(item.get("usage", ""))}</td></tr>'
+            )
+    text_rows = []
+    for item in colors.get("text", []):
+        sw = "".join(
+            f'<span class="swatch" style="background:{esc(c)}" title="{esc(c)}"></span>'
+            for c in (item.get("swatches") or [item["hex"]])
+        )
+        text_rows.append(
+            f'<tr><td class="num">{item.get("char_id", "")}</td>'
+            f'<td><code>{esc(item.get("text", ""))}</code></td>'
+            f'<td><div class="swatches">{sw}</div></td><td><code>{esc(item["hex"])}</code></td>'
+            f'<td>{esc(item.get("usage", ""))}</td>'
+            f'<td class="small">{esc(item.get("source", ""))}</td></tr>'
+        )
     room_cards = []
     for lv in levels:
         n = lv["level"]
@@ -267,7 +295,7 @@ def build_html(maps, tiles, timing):
         )
         screenshot = lv.get("screenshot")
         shot_link = (
-            f'<a href="rooms-orig/{esc(screenshot)}">rooms-orig/{esc(screenshot)}</a>'
+            f'<a href="rooms-human/{esc(screenshot)}">rooms-human/{esc(screenshot)}</a>'
             if screenshot
             else "—"
         )
@@ -378,6 +406,8 @@ td.num {{ text-align:right; font-variant-numeric: tabular-nums; white-space:nowr
 .fact {{ display:grid; grid-template-columns: 150px minmax(0,1fr); gap:10px; font-size:12px; padding:5px 0; border-bottom:1px dashed #e8eaee; }}
 .fact .k {{ color:var(--muted); }}
 .marker-chip {{ display:inline-block; border:1px solid #d0d7e4; background:#f7f9fc; border-radius:6px; padding:1px 6px; margin:1px 3px 1px 0; }}
+.swatches {{ display:flex; flex-wrap:wrap; gap:3px; }}
+.swatch {{ display:inline-block; width:22px; height:22px; border-radius:4px; border:1px solid rgba(0,0,0,.25); }}
 .ascii-wrap {{ padding:0 18px 18px; }}
 .ascii-title {{ font-size:12px; color:var(--muted); margin:2px 0 6px; }}
 .ascii-map {{ margin:0; padding:12px; background:#f7f8fa; border:1px solid var(--line); border-radius:8px; font-size:13px; line-height:1.15; letter-spacing:0; overflow-x:auto; white-space:pre; }}
@@ -397,7 +427,7 @@ footer {{ margin-top:42px; color:var(--muted); font-size:12px; text-align:center
 <header class="hero">
   <h1>OneStepBack · 地图逆向报告</h1>
   <p>13 个使用中的关卡地图（level 0–12），从反编译代码的 TileGrid 关卡数组精确还原；SVG 使用原始 Tile sprite 矢量帧直接拼接，并另附 33×33 网格分割与 ASCII 点阵。</p>
-  <p class="meta">来源：<code>game/one-step-back-6525.swf</code> · 反编译：<code>Main.as</code> / <code>Tile.as</code> / <code>TileGrid.as</code> · 参考截图：<code>rooms-orig/</code>（按文件名顺序对应房间 00–12）· 字体：Maple Mono Normal NF CN</p>
+  <p class="meta">来源：<code>game/one-step-back-6525.swf</code> · 反编译：<code>Main.as</code> / <code>Tile.as</code> / <code>TileGrid.as</code> · 参考截图：<code>rooms-human/</code>（按文件名顺序对应房间 00–12）· 字体：Maple Mono Normal NF CN</p>
 </header>
 
 <section>
@@ -452,10 +482,31 @@ footer {{ margin-top:42px; color:var(--muted); font-size:12px; text-align:center
 </section>
 
 <section>
-  <h2 class="sec">四、房间列表</h2>
+  <h2 class="sec">四、配色</h2>
+  <h3>文字颜色（DefineText，重点）</h3>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>房间</th><th>文件</th><th>参考截图（rooms-orig）</th><th>有效地形格数</th><th>标记坐标</th></tr></thead>
+      <thead><tr><th>CharacterID</th><th>文字</th><th>色样</th><th>颜色值</th><th>用途</th><th>来源</th></tr></thead>
+      <tbody>{''.join(text_rows)}</tbody>
+    </table>
+  </div>
+  <p class="muted" style="margin-top:6px">DefineText(33) 与 DefineText(47) 都是单一段颜色；其余 DefineText 文字颜色不在此次重点范围内。</p>
+  <h3>全部颜色</h3>
+  <p class="muted">以下颜色分成“原游戏 / SWF”（从 SWF 标签、Sprite SVG 和 Main.as 的 ColorTransform/lineStyle 取得）、“文字（DefineText）”与“本报告图示”（SVG 地图、full.svg 标记）三组。色样只是显示近似，十六进制值才是来源值。</p>
+  <div class="table-wrap" style="margin-top:12px">
+    <table>
+      <thead><tr><th>组</th><th>色样</th><th>名称</th><th>颜色值</th><th>来源</th><th>用途</th></tr></thead>
+      <tbody>{''.join(palette_rows)}</tbody>
+    </table>
+  </div>
+  <p class="muted" style="margin-top:8px">说明：<code>ColorTransform.color</code> 的源码十进制数值为角色 <code>3407871</code>（<code>0x33FFFF</code>）、倒走镜像/轨迹 <code>15977586</code>（<code>0xF3CC72</code>）；正走轨迹线 <code>lineStyle(2,16777215,…)</code> = <code>#FFFFFF</code>。background_27 是 40 帧循环渐变，上表只列了灰色、蓝色、暖色三个示例帧。</p>
+</section>
+
+<section>
+  <h2 class="sec">五、房间列表</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>房间</th><th>文件</th><th>参考截图（rooms-human）</th><th>有效地形格数</th><th>标记坐标</th></tr></thead>
       <tbody>{''.join(level_rows)}</tbody>
     </table>
   </div>
@@ -463,12 +514,12 @@ footer {{ margin-top:42px; color:var(--muted); font-size:12px; text-align:center
 </section>
 
 <section>
-  <h2 class="sec">五、每个房间</h2>
+  <h2 class="sec">六、每个房间</h2>
   {''.join(room_cards)}
 </section>
 
 <section>
-  <h2 class="sec">六、数据与复现</h2>
+  <h2 class="sec">七、数据与复现</h2>
   <div class="card">
     <dl class="kv">
       <dt>数据来源</dt><dd><code>Main.as</code> 中的 <code>levels</code> 数组（16 组）；本报告使用索引 0–12。每组 33×33；详见 <code>data/maps.json</code>。</dd>
@@ -477,8 +528,9 @@ footer {{ margin-top:42px; color:var(--muted); font-size:12px; text-align:center
       <dt>ASCII 拟合</dt><dd><code>rooms/room-XX.txt</code>：33 行 × 33 列，每格一个字符；<code>#</code>=代码1，<code>.</code>=代码2，<code>A–U</code>=代码3–23，<code>s/f/r/x</code>=标记。</dd>
       <dt>附属数据</dt><dd><code>rooms.csv</code>（每格一行，含 raw/code/ascii/shape）、<code>rooms_summary.csv</code>（房间摘要）、<code>flow.json</code>（全部数据）。</dd>
       <dt>时长数据</dt><dd><code>data/timing.json</code>：<code>framerate=30</code>、<code>mwait=70</code>、<code>levelTimes</code> 以及 <code>wait &gt; mwait</code> 等说明；报告只展示流程使用的房间 0–12。</dd>
-      <dt>参考截图</dt><dd><code>rooms-orig/</code> 下 13 张截图按文件名排序后依次对应房间 00–12；报告仅作对照链接，没有用截图进行视觉拟合。</dd>
-      <dt>生成</dt><dd>在 OneStepBack 目录执行 <code>python tools/build_flow.py</code>（输入为 <code>data/maps.json</code>、<code>data/tiles.json</code> 与 <code>data/timing.json</code>）。</dd>
+      <dt>配色数据</dt><dd><code>data/colors.json</code>：原游戏/SWF 颜色（背景、图块、角色、镜像、Door/Door2、Star、Diamond、粒子）与本报告 SVG/full.svg 图示颜色；<code>flow.json</code> 的 <code>palette</code> 字段同步输出。</dd>
+      <dt>参考截图</dt><dd><code>rooms-human/</code> 下 13 张截图按文件名排序后依次对应房间 00–12；报告仅作对照链接，没有用截图进行视觉拟合。</dd>
+      <dt>生成</dt><dd>在 OneStepBack 目录执行 <code>python tools/build_flow.py</code>（输入为 <code>data/maps.json</code>、<code>data/tiles.json</code>、<code>data/timing.json</code> 与 <code>data/colors.json</code>）。</dd>
     </dl>
   </div>
 </section>
@@ -493,7 +545,7 @@ footer {{ margin-top:42px; color:var(--muted); font-size:12px; text-align:center
     )
 
 
-def build_markdown(maps, tiles, timing):
+def build_markdown(maps, tiles, timing, colors):
     lines = []
     a = lines.append
     a("# OneStepBack · 地图逆向报告（文字版）")
@@ -543,6 +595,27 @@ def build_markdown(maps, tiles, timing):
         note = door_special_note(timing, n) or "正走开门（door 帧 0→100）"
         a(f"| {n:02d} | {frames} | {seconds:.3f} s | {note} |")
     a("")
+    a("## 配色")
+    a("")
+    a("### 文字颜色（DefineText，重点）")
+    a("")
+    a("| CharacterID | 文字 | 颜色值 | 用途 | 来源 |")
+    a("|---:|---|---|---|---|")
+    for item in colors.get("text", []):
+        a(f"| {item.get('char_id', '')} | `{item.get('text', '')}` | `{item['hex']}` | {item.get('usage', '')} | {item.get('source', '')} |")
+    a("")
+    a("> DefineText(33) 与 DefineText(47) 都是单一段颜色。")
+    a("")
+    a("### 全部颜色")
+    a("")
+    a("| 组 | 名称 | 颜色值 | 来源 | 用途 |")
+    a("|---|---|---|---|---|")
+    for group_key, group_name in (("game", "原游戏 / SWF"), ("text", "文字（DefineText）"), ("diagram", "本报告图示")):
+        for item in colors.get(group_key, []):
+            a(f"| {group_name} | {item['name']} | `{item['hex']}` | {item.get('source', '')} | {item.get('usage', '')} |")
+    a("")
+    a("> `ColorTransform.color` 的源码值：角色 `3407871` = `0x33FFFF`，倒走镜像/轨迹 `15977586` = `0xF3CC72`；正走轨迹 `lineStyle(2,16777215,…)` = `#FFFFFF`。背景 sprite `background_27` 是 40 帧循环渐变，表中只列灰/蓝/暖三个示例帧。")
+    a("")
     a("## 房间列表")
     a("")
     a("| 房间 | 参考截图 | SVG | 网格 SVG | ASCII | 有效地形格数 |")
@@ -567,7 +640,7 @@ def build_markdown(maps, tiles, timing):
         a("")
         a(f"- 精确 SVG：[rooms/room-{n:02d}.svg](rooms/room-{n:02d}.svg)")
         a(f"- 带网格 SVG：[rooms/room-{n:02d}.grid.svg](rooms/room-{n:02d}.grid.svg)")
-        a(f"- 参考截图：[rooms-orig/{lv.get('screenshot')}](rooms-orig/{lv.get('screenshot')})")
+        a(f"- 参考截图：[rooms-human/{lv.get('screenshot')}](rooms-human/{lv.get('screenshot')})")
         door_frames, door_seconds = door_time(timing, n)
         door_note = door_special_note(timing, n)
         door_suffix = f"（{door_note}）" if door_note else ""
@@ -588,6 +661,7 @@ def build_markdown(maps, tiles, timing):
     a("- `data/maps.json`：从 `Main.as` 提取的 16 组关卡、规范化后的网格、标记、截图顺序。")
     a("- `data/tiles.json`：Tile sprite 的 1–23 帧 path / transform / shape id。")
     a("- `data/timing.json`：`framerate=30`、`mwait=70`、`levelTimes` 及时间判定说明。")
+    a("- `data/colors.json`：原游戏/SWF 颜色与本报告图示颜色；`flow.json` 的 `palette` 字段同步输出。")
     a("- `rooms.csv`：每格一行（room,row,col,raw,code,ascii,shape_id,is_marker,marker）。")
     a("- `rooms_summary.csv`：房间摘要。")
     a("- `flow.json`：全部机器可读数据。")
@@ -598,7 +672,7 @@ def build_markdown(maps, tiles, timing):
 
 
 def main():
-    maps, tiles, timing = load()
+    maps, tiles, timing, colors = load()
     ROOM_DIR.mkdir(exist_ok=True)
     levels = [lv for lv in maps["levels"] if lv["used"]]
     fps = timing["framerate"]
@@ -713,12 +787,13 @@ def main():
             "door_note": timing.get("notes", {}).get("door"),
             "special_rooms": {str(n): door_special_note(timing, n) for n in range(13) if door_special_note(timing, n)},
         },
+        "palette": colors,
         "levels": out_levels,
     }
     (OUT / "flow.json").write_text(json.dumps(flow, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     # HTML / MD
-    (OUT / "flow.html").write_text(build_html(maps, tiles, timing), encoding="utf-8")
-    (OUT / "FLOW.md").write_text(build_markdown(maps, tiles, timing), encoding="utf-8")
+    (OUT / "flow.html").write_text(build_html(maps, tiles, timing, colors), encoding="utf-8")
+    (OUT / "FLOW.md").write_text(build_markdown(maps, tiles, timing, colors), encoding="utf-8")
     print("OK")
     print("rooms:", len(out_levels), "grid:", GRID_COLS, "x", GRID_ROWS)
     for lv in out_levels:

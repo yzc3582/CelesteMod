@@ -59,6 +59,47 @@
 | 11 | 600 | 20.000 s | 正走开门（door 帧 0→100） |
 | 12 | 30 | 1.000 s | mlevel：门被移除，levelTimes[12] 不用于计时 |
 
+## 配色
+
+### 文字颜色（DefineText，重点）
+
+| CharacterID | 文字 | 颜色值 | 用途 | 来源 |
+|---:|---|---|---|---|
+| 33 | `I beg to differ` | `#00FFFF` | 文字 “I beg to differ” | DefineText CharacterID=33，FFDec 导出 color #00ffff；IntroAnim 第85帧、EndAnim 第6帧引用 |
+| 47 | `I just won't` | `#FFCC00` | 文字 “I just won't” | DefineText CharacterID=47，FFDec 导出 color #ffcc00；EndAnim 第142帧引用 |
+
+> DefineText(33) 与 DefineText(47) 都是单一段颜色。
+
+### 全部颜色
+
+| 组 | 名称 | 颜色值 | 来源 | 用途 |
+|---|---|---|---|---|
+| 原游戏 / SWF | SWF 舞台背景 | `#330099` | SetBackgroundColor 标签 / Main.as [SWF backgroundColor="#330099"] | SWF 默认底色；实际画面最底层使用 background_27 动画 |
+| 原游戏 / SWF | 背景动画（灰色帧示例） | `#6A6A6A → #9D9D9D` | DefineSprite_197_TimeBender2_fla.background_27 帧 1/20/40 的线性渐变 | 40 帧循环渐变；同 sprite 还有其他色相帧 |
+| 原游戏 / SWF | 背景动画（蓝色帧示例） | `#2D5986 → #10A0C5` | background_27 帧 2 渐变 | 背景动画的蓝青色阶段 |
+| 原游戏 / SWF | 背景动画（暖色帧示例） | `#8A7730 → #D3A475` | background_27 帧 25 渐变 | 背景动画的暖金色阶段 |
+| 原游戏 / SWF | 地图图块 | `#FFFFFF` | DefineSprite_143_Tile 帧 1–23 path fill="#ffffff" | 所有地形/斜坡图块的填充色 |
+| 原游戏 / SWF | 角色（CharTile） | `#33FFFF` | Main.as ColorTransform.color = 3407871 (0x33FFFF) | 给白色 CharTile 图形施加的色调 |
+| 原游戏 / SWF | 镜像 / 倒走色 | `#F3CC72` | Main.as ColorTransform.color = 15977586 (0xF3CC72)；倒走 lineStyle(2,15977586,…) | 倒走阶段的 CharMirror/Diamond 色调与轨迹线 |
+| 原游戏 / SWF | 正走轨迹 | `#FFFFFF` | Main.as lineStyle(2,16777215,…) | 正走阶段的轨迹线/菱形 |
+| 原游戏 / SWF | Door 精灵（前段） | `#33FFFF` | DefineSprite_15_Door 帧 1–100（#33FFFF；帧100出现 #00FFFF） | 门主体；带黑色透明渐变 |
+| 原游戏 / SWF | Door 精灵（后段） | `#ECCB46` | DefineSprite_15_Door 帧 101–200 | 门后段以 #ECCB46 为主；帧200含暖金渐变 #ECA80B/#ECCB46/#F4CE35 |
+| 原游戏 / SWF | Door2 精灵 | `#FFFFFF` | DefineSprite_27_Door2 帧 1–2 | 帧1白色；帧2含暖金渐变 |
+| 原游戏 / SWF | Star | `#FFFF00` | DefineSprite_65_Star | 星形主体 #FFFF00；放射渐变 #DDFF55→#E6F744 |
+| 原游戏 / SWF | Diamond | `#FFFFFF` | DefineSprite_17_Diamond | 轨迹菱形精灵填充色；倒走时由代码叠加 #F3CC72 色调 |
+| 原游戏 / SWF | Particle | `#00FFFF` | DefineSprite_4_Particle | 移动粒子 |
+| 原游戏 / SWF | Smoke | `#FFFFFF` | DefineSprite_2_Smoke | 烟雾粒子 |
+| 文字（DefineText） | DefineText(33) | `#00FFFF` | DefineText CharacterID=33，FFDec 导出 color #00ffff；IntroAnim 第85帧、EndAnim 第6帧引用 | 文字 “I beg to differ” |
+| 文字（DefineText） | DefineText(47) | `#FFCC00` | DefineText CharacterID=47，FFDec 导出 color #ffcc00；EndAnim 第142帧引用 | 文字 “I just won't” |
+| 本报告图示 | SVG 地图背景 | `#9D9D9D` | 本报告生成器（room-*.svg） | 静态化背景；原游戏背景为 Animated gradient |
+| 本报告图示 | SVG 地形 | `#FFFFFF` | 原始 Tile 帧 path fill | 精确还原地形 |
+| 本报告图示 | s 标记方块 | `#FF8C00` | full.svg 报告约定 | full.svg 中的起点/门标记 |
+| 本报告图示 | f 标记方块 | `#1E88E5` | full.svg 报告约定 | full.svg 中的终点/门标记 |
+| 本报告图示 | r 标记方块 | `#8E44AD` | full.svg 报告约定 | full.svg 中的星形标记 |
+| 本报告图示 | x / ff 标记方块 | `#E53935` | full.svg 报告约定（默认红色） | full.svg 中的 ff 标记 |
+
+> `ColorTransform.color` 的源码值：角色 `3407871` = `0x33FFFF`，倒走镜像/轨迹 `15977586` = `0xF3CC72`；正走轨迹 `lineStyle(2,16777215,…)` = `#FFFFFF`。背景 sprite `background_27` 是 40 帧循环渐变，表中只列灰/蓝/暖三个示例帧。
+
 ## 房间列表
 
 | 房间 | 参考截图 | SVG | 网格 SVG | ASCII | 有效地形格数 |
@@ -85,7 +126,7 @@
 
 - 精确 SVG：[rooms/room-00.svg](rooms/room-00.svg)
 - 带网格 SVG：[rooms/room-00.grid.svg](rooms/room-00.grid.svg)
-- 参考截图：[rooms-orig/output-00.00.02.259.png](rooms-orig/output-00.00.02.259.png)
+- 参考截图：[rooms-human/output-00.00.02.259.png](rooms-human/output-00.00.02.259.png)
 - 开门时长（正走 levelTimes）：1 移动帧 ≈ 0.033 秒（正走门固定为 100 帧，不按 levelTimes[0] 计时）
 - 标记坐标：f: (30,24); s: (2,30)
 
@@ -131,7 +172,7 @@
 
 - 精确 SVG：[rooms/room-01.svg](rooms/room-01.svg)
 - 带网格 SVG：[rooms/room-01.grid.svg](rooms/room-01.grid.svg)
-- 参考截图：[rooms-orig/output-00.00.13.772.png](rooms-orig/output-00.00.13.772.png)
+- 参考截图：[rooms-human/output-00.00.13.772.png](rooms-human/output-00.00.13.772.png)
 - 开门时长（正走 levelTimes）：20 移动帧 ≈ 0.667 秒
 - 标记坐标：f: (30,17); s: (2,17)
 
@@ -177,7 +218,7 @@
 
 - 精确 SVG：[rooms/room-02.svg](rooms/room-02.svg)
 - 带网格 SVG：[rooms/room-02.grid.svg](rooms/room-02.grid.svg)
-- 参考截图：[rooms-orig/output-00.00.19.681.png](rooms-orig/output-00.00.19.681.png)
+- 参考截图：[rooms-human/output-00.00.19.681.png](rooms-human/output-00.00.19.681.png)
 - 开门时长（正走 levelTimes）：20 移动帧 ≈ 0.667 秒
 - 标记坐标：f: (2,9); s: (30,17)
 
@@ -223,7 +264,7 @@
 
 - 精确 SVG：[rooms/room-03.svg](rooms/room-03.svg)
 - 带网格 SVG：[rooms/room-03.grid.svg](rooms/room-03.grid.svg)
-- 参考截图：[rooms-orig/output-00.00.26.659.png](rooms-orig/output-00.00.26.659.png)
+- 参考截图：[rooms-human/output-00.00.26.659.png](rooms-human/output-00.00.26.659.png)
 - 开门时长（正走 levelTimes）：120 移动帧 ≈ 4.000 秒
 - 标记坐标：f: (28,8); s: (4,29)
 
@@ -269,7 +310,7 @@
 
 - 精确 SVG：[rooms/room-04.svg](rooms/room-04.svg)
 - 带网格 SVG：[rooms/room-04.grid.svg](rooms/room-04.grid.svg)
-- 参考截图：[rooms-orig/output-00.00.42.535.png](rooms-orig/output-00.00.42.535.png)
+- 参考截图：[rooms-human/output-00.00.42.535.png](rooms-human/output-00.00.42.535.png)
 - 开门时长（正走 levelTimes）：220 移动帧 ≈ 7.333 秒
 - 标记坐标：f: (23,12); s: (10,26)
 
@@ -315,7 +356,7 @@
 
 - 精确 SVG：[rooms/room-05.svg](rooms/room-05.svg)
 - 带网格 SVG：[rooms/room-05.grid.svg](rooms/room-05.grid.svg)
-- 参考截图：[rooms-orig/output-00.00.56.543.png](rooms-orig/output-00.00.56.543.png)
+- 参考截图：[rooms-human/output-00.00.56.543.png](rooms-human/output-00.00.56.543.png)
 - 开门时长（正走 levelTimes）：430 移动帧 ≈ 14.333 秒
 - 标记坐标：f: (20,13); s: (5,25)
 
@@ -361,7 +402,7 @@
 
 - 精确 SVG：[rooms/room-06.svg](rooms/room-06.svg)
 - 带网格 SVG：[rooms/room-06.grid.svg](rooms/room-06.grid.svg)
-- 参考截图：[rooms-orig/output-00.01.24.902.png](rooms-orig/output-00.01.24.902.png)
+- 参考截图：[rooms-human/output-00.01.24.902.png](rooms-human/output-00.01.24.902.png)
 - 开门时长（正走 levelTimes）：390 移动帧 ≈ 13.000 秒
 - 标记坐标：f: (23,6); s: (9,6)
 
@@ -407,7 +448,7 @@
 
 - 精确 SVG：[rooms/room-07.svg](rooms/room-07.svg)
 - 带网格 SVG：[rooms/room-07.grid.svg](rooms/room-07.grid.svg)
-- 参考截图：[rooms-orig/output-00.01.53.560.png](rooms-orig/output-00.01.53.560.png)
+- 参考截图：[rooms-human/output-00.01.53.560.png](rooms-human/output-00.01.53.560.png)
 - 开门时长（正走 levelTimes）：300 移动帧 ≈ 10.000 秒
 - 标记坐标：f: (30,17); s: (2,17)
 
@@ -453,7 +494,7 @@
 
 - 精确 SVG：[rooms/room-08.svg](rooms/room-08.svg)
 - 带网格 SVG：[rooms/room-08.grid.svg](rooms/room-08.grid.svg)
-- 参考截图：[rooms-orig/output-00.02.19.693.png](rooms-orig/output-00.02.19.693.png)
+- 参考截图：[rooms-human/output-00.02.19.693.png](rooms-human/output-00.02.19.693.png)
 - 开门时长（正走 levelTimes）：300 移动帧 ≈ 10.000 秒
 - 标记坐标：f: (8,6); s: (18,6)
 
@@ -499,7 +540,7 @@
 
 - 精确 SVG：[rooms/room-09.svg](rooms/room-09.svg)
 - 带网格 SVG：[rooms/room-09.grid.svg](rooms/room-09.grid.svg)
-- 参考截图：[rooms-orig/output-00.02.38.676.png](rooms-orig/output-00.02.38.676.png)
+- 参考截图：[rooms-human/output-00.02.38.676.png](rooms-human/output-00.02.38.676.png)
 - 开门时长（正走 levelTimes）：450 移动帧 ≈ 15.000 秒
 - 标记坐标：f: (24,9); s: (7,9)
 
@@ -545,7 +586,7 @@
 
 - 精确 SVG：[rooms/room-10.svg](rooms/room-10.svg)
 - 带网格 SVG：[rooms/room-10.grid.svg](rooms/room-10.grid.svg)
-- 参考截图：[rooms-orig/output-00.03.03.384.png](rooms-orig/output-00.03.03.384.png)
+- 参考截图：[rooms-human/output-00.03.03.384.png](rooms-human/output-00.03.03.384.png)
 - 开门时长（正走 levelTimes）：600 移动帧 ≈ 20.000 秒
 - 标记坐标：f: (18,4); s: (14,4)
 
@@ -591,7 +632,7 @@
 
 - 精确 SVG：[rooms/room-11.svg](rooms/room-11.svg)
 - 带网格 SVG：[rooms/room-11.grid.svg](rooms/room-11.grid.svg)
-- 参考截图：[rooms-orig/output-00.03.41.630.png](rooms-orig/output-00.03.41.630.png)
+- 参考截图：[rooms-human/output-00.03.41.630.png](rooms-human/output-00.03.41.630.png)
 - 开门时长（正走 levelTimes）：600 移动帧 ≈ 20.000 秒
 - 标记坐标：f: (23,9); s: (26,9)
 
@@ -637,7 +678,7 @@
 
 - 精确 SVG：[rooms/room-12.svg](rooms/room-12.svg)
 - 带网格 SVG：[rooms/room-12.grid.svg](rooms/room-12.grid.svg)
-- 参考截图：[rooms-orig/output-00.06.13.658.png](rooms-orig/output-00.06.13.658.png)
+- 参考截图：[rooms-human/output-00.06.13.658.png](rooms-human/output-00.06.13.658.png)
 - 开门时长（正走 levelTimes）：30 移动帧 ≈ 1.000 秒（mlevel：门被移除，levelTimes[12] 不用于计时）
 - 标记坐标：r: (29,17); s: (3,17)
 
@@ -682,6 +723,7 @@
 - `data/maps.json`：从 `Main.as` 提取的 16 组关卡、规范化后的网格、标记、截图顺序。
 - `data/tiles.json`：Tile sprite 的 1–23 帧 path / transform / shape id。
 - `data/timing.json`：`framerate=30`、`mwait=70`、`levelTimes` 及时间判定说明。
+- `data/colors.json`：原游戏/SWF 颜色与本报告图示颜色；`flow.json` 的 `palette` 字段同步输出。
 - `rooms.csv`：每格一行（room,row,col,raw,code,ascii,shape_id,is_marker,marker）。
 - `rooms_summary.csv`：房间摘要。
 - `flow.json`：全部机器可读数据。
