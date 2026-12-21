@@ -5,6 +5,7 @@ poem_yzc3582_YuandianAxpokl_axpoklYdOsb_A= fin.
 poem_yzc3582_YuandianAxpokl_axpoklYdOsb_B= 完
 yzc3582_YuandianAxpokl_axpoklYdOsb_remix= (Original^2 of One Step Back De-Mix)
 yzc3582_YuandianAxpokl_axpoklYdOsb_remix_artist= CoolioNiato.
+yzc3582_YuandianAxpokl_axpoklYdOsb__9_copy= 回到原点
 yzc3582_YuandianAxpokl_axpoklYdOsb_01_A= {#0000BF}如果说{#}{n}{#0000BF}人始终无法摆脱自己的过去{#}
 yzc3582_YuandianAxpokl_axpoklYdOsb_02_A= {#0000BF}不断向前奔跑{#}{n}{#0000BF}眼前的目标，我已然看到了{#}
 yzc3582_YuandianAxpokl_axpoklYdOsb_03_A= {#0000BF}回头向后看{#}{n}{#0000BF}会让自己因过去的自己而伤感{#}

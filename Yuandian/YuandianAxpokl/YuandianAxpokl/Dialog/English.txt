@@ -5,6 +5,7 @@ poem_yzc3582_YuandianAxpokl_axpoklYdOsb_A= fin.
 poem_yzc3582_YuandianAxpokl_axpoklYdOsb_B= fin
 yzc3582_YuandianAxpokl_axpoklYdOsb_remix= (Original^2 of One Step Back De-mix)
 yzc3582_YuandianAxpokl_axpoklYdOsb_remix_artist= CoolioNiato.
+yzc3582_YuandianAxpokl_axpoklYdOsb__9_copy= Back to Reflection
 yzc3582_YuandianAxpokl_axpoklYdOsb_01_A= {#0000BF}when people say{#}{n}{#0000BF}you can't escape your past{#}
 yzc3582_YuandianAxpokl_axpoklYdOsb_02_A= {#0000BF}keeps running forward{#}{n}{#0000BF}i see the goal before me{#}
 yzc3582_YuandianAxpokl_axpoklYdOsb_03_A= {#0000BF}turning back now{#}{n}{#0000BF}will not solve anything{#}
