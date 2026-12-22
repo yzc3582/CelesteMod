@@ -25,32 +25,35 @@ yzc3582_YuandianAxpokl_axpoklYdOsb_16_A= {#7F7F00}在无尽的轮回中前行{#}
 yzc3582_YuandianAxpokl_axpoklYdOsb_17_A= {#7F7F00}回头向后看{#}{n}{#7F7F00}眼前的目标，我已然看到了{#}
 yzc3582_YuandianAxpokl_axpoklYdOsb_18_A= {#7F7F00}继续{#}{n}{#7F7F00}不断向前奔跑{#}
 yzc3582_YuandianAxpokl_axpoklYdOsb_19_A= {#7F7F00}人们说始终无法摆脱自己的过去{#}{n}{#7F7F00}那，只是无稽之谈{#}
-yzc3582_YuandianAxpokl_axpoklYdOsb_01_B= 人们说你无法逃避自己的过去{n}{!}{big}{#00FFFF}我不敢苟同{#}{/big}{/!}
-yzc3582_YuandianAxpokl_axpoklYdOsb_02_B= 目标就在眼前
-yzc3582_YuandianAxpokl_axpoklYdOsb_03_B= 此刻回头{n}解决不了任何问题
-yzc3582_YuandianAxpokl_axpoklYdOsb_04_B= 逃避自己{n}让我原地打转
-yzc3582_YuandianAxpokl_axpoklYdOsb_05_B= 回避错误{n}我记忆犹新
-yzc3582_YuandianAxpokl_axpoklYdOsb_06_B= 时间{n}是我的敌人
-yzc3582_YuandianAxpokl_axpoklYdOsb_07_B= 我知道名利{n}是我的一部分
-yzc3582_YuandianAxpokl_axpoklYdOsb_08_B= 我过去的片段{n}已是过往云烟
+yzc3582_YuandianAxpokl_axpoklYdOsb_01_B= 人们说你无法逃避自己的过去{n}{!}{big}{#00FFFF}我不敢苟同{#}{/big}{/!}{1}
+yzc3582_YuandianAxpokl_axpoklYdOsb_02_B= 目标就在眼前{1}
+yzc3582_YuandianAxpokl_axpoklYdOsb_03_B= 此刻回头{n}解决不了任何问题{1}
+yzc3582_YuandianAxpokl_axpoklYdOsb_04_B= 逃避自己{n}让我原地打转{1}
+yzc3582_YuandianAxpokl_axpoklYdOsb_05_B= 回避错误{n}我记忆犹新{1}
+yzc3582_YuandianAxpokl_axpoklYdOsb_06_B= 时间{n}是我的敌人{1}
+yzc3582_YuandianAxpokl_axpoklYdOsb_07_B= 我知道名利{n}是我的一部分{1}
+yzc3582_YuandianAxpokl_axpoklYdOsb_08_B= 我过去的片段{n}已是过往云烟{1}
 yzc3582_YuandianAxpokl_axpoklYdOsb_09_B=
 为何遗憾{n}是我脑海中唯一萦绕不去的东西{1}
 
 而梦想{n}我不再拥有{1}
-yzc3582_YuandianAxpokl_axpoklYdOsb_10_B= 糟糕的记忆{n}蒙蔽了我的判断{n}成败{n}至关重要
-yzc3582_YuandianAxpokl_axpoklYdOsb_11_B= 自我反思{n}可避免
-yzc3582_YuandianAxpokl_axpoklYdOsb_12_B= 然而终究，此刻回头已不{n}可避免
-yzc3582_YuandianAxpokl_axpoklYdOsb_13_B= 自我反思{n}至关重要
-yzc3582_YuandianAxpokl_axpoklYdOsb_14_B= 成败{n}蒙蔽了我的判断
+yzc3582_YuandianAxpokl_axpoklYdOsb_10_B=
+糟糕的记忆{n}蒙蔽了我的判断{1}
+
+成败{n}至关重要{1}
+yzc3582_YuandianAxpokl_axpoklYdOsb_11_B= 自我反思{n}可避免{1}
+yzc3582_YuandianAxpokl_axpoklYdOsb_12_B= 然而终究，此刻回头已不{n}可避免{1}
+yzc3582_YuandianAxpokl_axpoklYdOsb_13_B= 自我反思{n}至关重要{1}
+yzc3582_YuandianAxpokl_axpoklYdOsb_14_B= 成败{n}蒙蔽了我的判断{1}
 yzc3582_YuandianAxpokl_axpoklYdOsb_15_B=
 糟糕的记忆{n}我不再拥有{1}
 
 而梦想{n}是我脑海中唯一萦绕不去的东西{1}
-yzc3582_YuandianAxpokl_axpoklYdOsb_16_B= 为何遗憾{n}已是过往云烟
-yzc3582_YuandianAxpokl_axpoklYdOsb_17_B= 我过去的片段{n}是我的一部分
-yzc3582_YuandianAxpokl_axpoklYdOsb_18_B= 我知道名利{n}是我的敌人
-yzc3582_YuandianAxpokl_axpoklYdOsb_19_B= 时间{n}我记忆犹新
-yzc3582_YuandianAxpokl_axpoklYdOsb_20_B= 回避错误{n}让我原地打转
-yzc3582_YuandianAxpokl_axpoklYdOsb_21_B= 逃避自己{n}解决不了任何问题
-yzc3582_YuandianAxpokl_axpoklYdOsb_22_B= 此刻回头{n}目标就在眼前
-yzc3582_YuandianAxpokl_axpoklYdOsb_23_B= {!}{big}{#00FFFF}我不敢苟同{#}{/big}{/!}{1}{n}人们说你无法逃避自己的过去{1}{n}你可以…… {1}{!}{big}{#FFCC00}只是我不愿{#}{/big}{/!}
+yzc3582_YuandianAxpokl_axpoklYdOsb_16_B= 为何遗憾{n}已是过往云烟{1}
+yzc3582_YuandianAxpokl_axpoklYdOsb_17_B= 我过去的片段{n}是我的一部分{1}
+yzc3582_YuandianAxpokl_axpoklYdOsb_18_B= 我知道名利{n}是我的敌人{1}
+yzc3582_YuandianAxpokl_axpoklYdOsb_19_B= 时间{n}我记忆犹新{1}
+yzc3582_YuandianAxpokl_axpoklYdOsb_20_B= 回避错误{n}让我原地打转{1}
+yzc3582_YuandianAxpokl_axpoklYdOsb_21_B= 逃避自己{n}解决不了任何问题{1}
+yzc3582_YuandianAxpokl_axpoklYdOsb_22_B= 此刻回头{n}目标就在眼前{1}
+yzc3582_YuandianAxpokl_axpoklYdOsb_23_B= {!}{big}{#00FFFF}我不敢苟同{#}{/big}{/!}{1}{n}人们说你无法逃避自己的过去{1}{n}你可以…… {1}{!}{big}{#FFCC00}只是我不愿{#}{/big}{/!}{1}
