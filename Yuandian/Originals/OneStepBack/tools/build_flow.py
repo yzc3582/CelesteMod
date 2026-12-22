@@ -315,7 +315,7 @@ def build_html(maps, tiles, timing, colors):
         </header>
         <div class="room-body">
           <div class="map-col">
-            <a href="rooms/room-{n:02d}.svg"><img class="map-img" src="rooms/room-{n:02d}.grid.svg" alt="房间 {n:02d} 地图像素/矢量图（含 33×33 网格）" loading="lazy"></a>
+            <a href="rooms/room-{n:02d}.full.svg"><img class="map-img" src="rooms/room-{n:02d}.full.svg" alt="房间 {n:02d} 地图像素/矢量图（含 33×33 网格）" loading="lazy"></a>
             <div class="map-caption">33×33 网格，每格 18×18px，舞台 594×594px；图像由原始 Tile sprite 的 SVG 帧直接拼接，不含拟合。</div>
           </div>
           <div class="info-col">
