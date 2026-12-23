@@ -1,5 +1,5 @@
 - Name: YuandianAxpokl
-  Version: 0.3.18.0
+  Version: 0.3.18.1
   Dependencies:
     - Name: ChineseFontPack
       Version: 1.4.2
@@ -20,6 +20,6 @@
     - Name: VivHelper
       Version: 1.14.10
     - Name: XaphanHelper
-      Version: 1.0.79
+      Version: 1.0.82
     - Name: bitsbolts
       Version: 1.5.1
